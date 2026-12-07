@@ -1,0 +1,16 @@
+{
+  "name": "ceriahomes-kph3",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Interactive 3D Architectural Viewer & Client Showcase for Taman Kampung Padang Hills 3 by Ceria Home Sdn Bhd",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "pages:dev": "wrangler pages dev public",
+    "pages:deploy": "wrangler pages deploy public --project-name ceriahomes",
+    "build": "echo Static React + Three.js ES module bundle ready in ./public"
+  },
+  "devDependencies": {
+    "wrangler": "^3.90.0"
+  }
+}

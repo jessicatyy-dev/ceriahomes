@@ -1,0 +1,12 @@
+/models/*.glb
+  Content-Type: model/gltf-binary
+  Cache-Control: public, max-age=86400
+  Access-Control-Allow-Origin: *
+
+/cad/*.dxf
+  Content-Type: application/dxf
+  Cache-Control: public, max-age=86400
+
+/cad/*.svg
+  Content-Type: image/svg+xml
+  Cache-Control: public, max-age=86400
