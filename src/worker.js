@@ -2,19 +2,29 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
 
-    // Optional lightweight API endpoints handled by Cloudflare Worker
+    // Lightweight API endpoints handled by Cloudflare Worker
     if (url.pathname === "/api/project") {
       return Response.json(
         {
           project: "Taman Kampung Padang Hills 3",
           developer: "Ceria Home Sdn Bhd (928086-X)",
+          proprietor: "Nilaitek (M) Sdn Bhd (206427-U)",
           location: "Lot PT 156924 – Lot PT 156951 (Lot 1185), Lorong Kg. Padang Permai 24, Mukim Kuala Kuantan, Pahang",
           gps: { lat: 3.855738, lng: 103.250286 },
           totalUnits: 28,
           tenure: "Hakmilik Kekal (Freehold)",
+          approvals: {
+            authority: "Majlis Bandaraya Kuantan (MBK)",
+            buildingPlanRef: "Bil (2) dlm MBK/R/B PB/102/2022-D",
+            buildingPlanDate: "2023-04-13",
+            infraPlanRef: "Bil. (15) dlm. MPK / J / C / 30 / 2020",
+            infraPlanDate: "2021-11-08",
+            architect: "Zulkifli Jaffar Architect (A/Z 4)",
+            engineer: "FL Loh Consultancy (Ir. Loh Fook Loon)"
+          },
           types: [
-            { id: "type-a", label: "Rumah Berkembar Setingkat Type A", count: 22, lot: "40' x 70'" },
-            { id: "type-b", label: "Rumah Berkembar Setingkat Type B", count: 6, lot: "54'-58' x 51'" }
+            { id: "type-a", label: "Rumah Berkembar Setingkat Type A", count: 22, lot: "40' x 70'", builtUpSqm: 128.0 },
+            { id: "type-b", label: "Rumah Berkembar Setingkat Type B", count: 6, lot: "54'-58' x 51'", builtUpSqm: 113.7 }
           ]
         },
         { headers: { "Cache-Control": "public, max-age=300" } }
@@ -39,7 +49,7 @@ export default {
       }
     }
 
-    // Serve static assets from ./public (index.html, Three.js GLB models, CAD SVG/DXF, plans)
+    // Serve static assets from ./public (index.html, Three.js GLB models, CAD SVG/DXF, MBK plans)
     return env.ASSETS.fetch(request);
   }
 };

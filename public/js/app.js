@@ -7,14 +7,14 @@ import { HouseViewer3D } from "./viewer3d.js";
 const html = htm.bind(React.createElement);
 
 const DEFAULT_LAYERS = [
-  { key: "Roof_Assembly", label: "Bumbung Genting Konkrit (Roof)", defaultOn: true },
-  { key: "CarPorch_Structure", label: "Struktur Anjung Kereta (Car Porch)", defaultOn: true },
-  { key: "Exterior_Shell", label: "Dinding Luar & Party Wall", defaultOn: true },
-  { key: "Interior_Partitions", label: "Dinding Dalaman Bilik", defaultOn: true },
-  { key: "Doors_And_Windows", label: "Tingkap Aluminium & Pintu", defaultOn: true },
-  { key: "Fencing_And_Gate", label: "Pagar Berangkai & Pintu Pagar", defaultOn: true },
+  { key: "Roof_Assembly", label: "Bumbung Genting 20° & Tangki Polytank 300-Gal", defaultOn: true },
+  { key: "CarPorch_Structure", label: "Struktur & Tiang RC Anjung Kereta", defaultOn: true },
+  { key: "Exterior_Shell", label: "Dinding Luar & Dinding Api BOMBA (450mm)", defaultOn: true },
+  { key: "Interior_Partitions", label: "Dinding Dalaman Bilik (Aras Rasuk 3.0m)", defaultOn: true },
+  { key: "Doors_And_Windows", label: "Tingkap W1–W4 & Pintu D1–D4 (Jadual MBK)", defaultOn: true },
+  { key: "Fencing_And_Gate", label: "Pagar 1500mm, Gate Ayun 4m, Peti Surat & Kebuk Sampah", defaultOn: true },
   { key: "Interior_Furniture", label: "Susun Atur Perabot 3D", defaultOn: true },
-  { key: "Site_And_Ground", label: "Tapak Lot, Laman & Jalan", defaultOn: true }
+  { key: "Site_And_Ground", label: "Tapak, Jalan 40', Parit OSD 600mm, Septik & Bomba", defaultOn: true }
 ];
 
 function getInitialParams() {
@@ -46,7 +46,8 @@ function App() {
   const [showPins, setShowPins] = useState(init.current.v === "dollhouse");
   const [selectedRoom, setSelectedRoom] = useState(null);
   const [sidebarTab, setSidebarTab] = useState("rooms");
-  const [planTab, setPlanTab] = useState("planJpg");
+  const [planTab, setPlanTab] = useState("mbkPlan");
+  const [siteTab, setSiteTab] = useState("sitePlan");
   const [layers, setLayers] = useState(() =>
     Object.fromEntries(DEFAULT_LAYERS.map((l) => [l.key, l.defaultOn]))
   );
@@ -425,16 +426,16 @@ function App() {
                   <strong className="mono">${house.lotSizeFt}</strong>
                 </div>
                 <div className="metric-card">
-                  <label>Unit Eksklusif</label>
-                  <strong>${house.unitsCount} Unit Semi-D</strong>
+                  <label>Luas Lulus MBK</label>
+                  <strong className="mono">${house.builtUpM2} <small style=${{ fontWeight: 500, opacity: 0.78 }}>(${house.unitsCount} Unit)</small></strong>
                 </div>
                 <div className="metric-card">
-                  <label>Binaan Seunit</label>
+                  <label>Binaan Utama</label>
                   <strong className="mono" style=${{ fontSize: "0.75rem" }}>${house.buildingFootprint}</strong>
                 </div>
                 <div className="metric-card">
-                  <label>Pegangan</label>
-                  <strong>Hakmilik Kekal</strong>
+                  <label>Kelulusan Pelan</label>
+                  <strong>Sah MBK & BOMBA</strong>
                 </div>
               </div>
 
@@ -548,13 +549,18 @@ function App() {
           </div>
           <div className="lot-stat-box">
             <div className="lot-stat-row">
-              <span>Luas Tanah Type A (22 Unit)</span>
+              <span>Type A (22 Unit) • Lulus MBK ${HOUSE_TYPES.typeA.builtUpM2}</span>
               <strong className="mono">40' × 70'</strong>
             </div>
             <div style=${{ height: "1px", background: "rgba(222,192,120,0.28)" }}></div>
             <div className="lot-stat-row">
-              <span>Luas Tanah Type B (6 Unit)</span>
+              <span>Type B (6 Unit) • Lulus MBK ${HOUSE_TYPES.typeB.builtUpM2}</span>
               <strong className="mono">54'–58' × 51'</strong>
+            </div>
+            <div style=${{ height: "1px", background: "rgba(222,192,120,0.28)" }}></div>
+            <div className="lot-stat-row">
+              <span>No. Permit Pelan Bangunan</span>
+              <strong className="mono" style=${{ fontSize: "0.78rem" }}>${PROJECT_INFO.approvals.buildingPlanRef}</strong>
             </div>
           </div>
         </div>
@@ -586,26 +592,53 @@ function App() {
             <div className="surface-card">
               <div className="tab-pills">
                 <button
+                  className=${`tab-pill ${planTab === "mbkPlan" ? "active" : ""}`}
+                  onClick=${() => setPlanTab("mbkPlan")}
+                >
+                  Pelan Lulus MBK
+                </button>
+                <button
+                  className=${`tab-pill ${planTab === "mbkElev" ? "active" : ""}`}
+                  onClick=${() => setPlanTab("mbkElev")}
+                >
+                  Elevasi & Keratan MBK
+                </button>
+                <button
+                  className=${`tab-pill ${planTab === "mbkGate" ? "active" : ""}`}
+                  onClick=${() => setPlanTab("mbkGate")}
+                >
+                  Butiran Pagar & Kebuk Sampah
+                </button>
+                <button
                   className=${`tab-pill ${planTab === "planJpg" ? "active" : ""}`}
                   onClick=${() => setPlanTab("planJpg")}
                 >
-                  Pelan Asal (Type JPG)
+                  Pelan Pemasaran
                 </button>
                 <button
                   className=${`tab-pill ${planTab === "planMalay" ? "active" : ""}`}
                   onClick=${() => setPlanTab("planMalay")}
                 >
-                  Pelan Dimensi (Kaki)
+                  Dimensi (Kaki)
                 </button>
                 <button
                   className=${`tab-pill ${planTab === "cadElev" ? "active" : ""}`}
                   onClick=${() => setPlanTab("cadElev")}
                 >
-                  Lukisan Elevasi CAD (4 Sisi)
+                  Elevasi CAD 4 Sisi
                 </button>
               </div>
 
               <div className="plan-frame">
+                ${planTab === "mbkPlan"
+                  ? html`<img src=${house.approvedPlanImg} alt=${`Pelan Lantai Lulus MBK ${house.label}`} />`
+                  : null}
+                ${planTab === "mbkElev"
+                  ? html`<img src=${house.approvedElevImg} alt=${`Elevasi & Keratan Lulus MBK ${house.label}`} />`
+                  : null}
+                ${planTab === "mbkGate"
+                  ? html`<img src=${house.gateDetailImg} alt="Butiran Rasmi Pagar Ayun 4m, Peti Surat & Kebuk Sampah" />`
+                  : null}
                 ${planTab === "planJpg"
                   ? html`<img src=${house.planJpg} alt=${`Pelan Lantai ${house.label}`} />`
                   : null}
@@ -633,10 +666,12 @@ function App() {
 
                 <div style=${{ marginTop: "18px", padding: "14px", borderRadius: "12px", background: "#f9f7f2", border: "1px solid #e5dfd2" }}>
                   <div style=${{ fontSize: "0.75rem", fontWeight: 800, textTransform: "uppercase", color: "#296b4d", marginBottom: "8px" }}>
-                    Ringkasan Ukuran
+                    Ringkasan Ukuran & Ketinggian Rasmi (MBK)
                   </div>
                   <div style=${{ fontSize: "0.86rem", display: "grid", gap: "6px" }}>
+                    <div><strong>Luas Lulus (Jadual MBK):</strong> <span className="mono">${house.builtUpM2} (${house.builtUpSqft})</span></div>
                     <div><strong>Tapak Binaan:</strong> <span className="mono">${house.buildingFootprint}</span></div>
+                    <div><strong>Ketinggian Aras:</strong> <span className="mono">${house.roofHeights}</span></div>
                     <div><strong>Anjung Kereta:</strong> <span className="mono">${house.porchDepth}</span></div>
                     <div><strong>Anjakan Belakang:</strong> <span className="mono">${house.rearSetback}</span></div>
                   </div>
@@ -676,12 +711,32 @@ function App() {
 
         <div className="two-col" style=${{ marginBottom: "42px" }}>
           <div className="surface-card">
-            <h3 style=${{ marginTop: 0, color: "#163c2b" }}>Pelan Tapak Eksklusif 28 Unit</h3>
-            <p style=${{ fontSize: "0.86rem", color: "#66736c", marginTop: 0 }}>
-              Lot PT 156924 – Lot PT 156951 • Mukim Kuala Kuantan (22 Unit Type A & 6 Unit Type B)
-            </p>
+            <div style=${{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: "10px", flexWrap: "wrap", marginBottom: "8px" }}>
+              <div>
+                <h3 style=${{ margin: 0, color: "#163c2b" }}>Pelan Tapak & Infrastruktur Lulus MBK</h3>
+                <p style=${{ fontSize: "0.84rem", color: "#66736c", margin: "4px 0 0" }}>
+                  Lot PT 156924 – Lot PT 156951 • No. Lulus Infra: ${PROJECT_INFO.approvals.infraPlanRef}
+                </p>
+              </div>
+              <div className="tab-pills" style=${{ marginBottom: 0 }}>
+                <button
+                  className=${`tab-pill ${siteTab === "sitePlan" ? "active" : ""}`}
+                  onClick=${() => setSiteTab("sitePlan")}
+                >
+                  Pelan Tapak Lot
+                </button>
+                <button
+                  className=${`tab-pill ${siteTab === "infraPlan" ? "active" : ""}`}
+                  onClick=${() => setSiteTab("infraPlan")}
+                >
+                  Pelan Infra Jalan & Saliran
+                </button>
+              </div>
+            </div>
             <div className="plan-frame">
-              <img src="/assets/site-plan.png" alt="Pelan Tapak Taman Kampung Padang Hills 3" />
+              ${siteTab === "sitePlan"
+                ? html`<img src="/assets/site-plan.png" alt="Pelan Tapak Taman Kampung Padang Hills 3" />`
+                : html`<img src="/assets/approvals/mbk-infra-plan.jpg" alt="Pelan Infrastruktur Diluluskan MBK (Jalan 40' & Saliran)" />`}
             </div>
             <div className="download-chips">
               <a className="dl-chip" href="/cad/site_plan.svg" target="_blank">Lihat Vektor Pelan Tapak (.SVG)</a>
@@ -708,7 +763,7 @@ function App() {
         </div>
 
         <div id="specs" className="surface-card">
-          <div className="eyebrow">Spesifikasi Binaan</div>
+          <div className="eyebrow">Spesifikasi Binaan & Kelulusan Rasmi MBK</div>
           <h2 className="section-title" style=${{ marginBottom: "16px" }}>
             Rumah Berkembar Setingkat Type A & B
           </h2>
@@ -724,6 +779,44 @@ function App() {
               )}
             </tbody>
           </table>
+
+          <div className="approval-meta-grid">
+            <div className="approval-card">
+              <div className="approval-badge">LULUS PELAN BANGUNAN (${PROJECT_INFO.approvals.buildingPlanDate})</div>
+              <h4>Rujukan: <span className="mono">${PROJECT_INFO.approvals.buildingPlanRef}</span></h4>
+              <p>Diluluskan oleh ${PROJECT_INFO.approvals.authority} (${PROJECT_INFO.approvals.buildingDrawings}).</p>
+              <p><strong>Arkitek:</strong> ${PROJECT_INFO.approvals.architect}</p>
+            </div>
+            <div className="approval-card">
+              <div className="approval-badge">LULUS PELAN INFRASTRUKTUR (${PROJECT_INFO.approvals.infraPlanDate})</div>
+              <h4>Rujukan: <span className="mono">${PROJECT_INFO.approvals.infraPlanRef}</span></h4>
+              <p>Kerja Jalan, Perparitan & Kerja Tanah (${PROJECT_INFO.approvals.infraDrawings}).</p>
+              <p><strong>Jurutera C&S:</strong> ${PROJECT_INFO.approvals.engineer}</p>
+            </div>
+          </div>
+
+          <div className="two-col" style=${{ marginTop: "22px" }}>
+            <div className="schedule-box">
+              <h4>Jadual Tingkap & Pintu Rasmi MBK</h4>
+              <div className="schedule-list">
+                ${[...PROJECT_INFO.windowSchedule, ...PROJECT_INFO.doorSchedule].map(
+                  (item) => html`
+                    <div key=${item.code} className="schedule-row">
+                      <span className="sched-code mono">${item.code}</span>
+                      <span className="sched-desc">${item.desc}</span>
+                      <span className="sched-size mono">${item.size}</span>
+                    </div>
+                  `
+                )}
+              </div>
+            </div>
+            <div className="schedule-box">
+              <h4>Butiran Kerja Infrastruktur, Saliran & BOMBA</h4>
+              <ul className="infra-list">
+                ${PROJECT_INFO.infraHighlights.map((item) => html`<li key=${item}>${item}</li>`)}
+              </ul>
+            </div>
+          </div>
         </div>
       </section>
 

@@ -897,9 +897,110 @@ body {
   .emerald-hero-banner,
   .plans-grid,
   .two-col,
+  .approval-meta-grid,
   .footer-inner {
     grid-template-columns: 1fr;
   }
+}
+
+/* Official MBK Approvals & Window/Door Schedules */
+.approval-meta-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-top: 22px;
+}
+
+.approval-card {
+  background: linear-gradient(145deg, #f5f2ea, #fbfaf6);
+  border: 1px solid #dfd7c4;
+  border-left: 4px solid var(--emerald-700);
+  border-radius: 12px;
+  padding: 15px 18px;
+}
+
+.approval-badge {
+  display: inline-block;
+  background: var(--emerald-900);
+  color: var(--gold-200);
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  padding: 4px 10px;
+  border-radius: 999px;
+  margin-bottom: 8px;
+}
+
+.approval-card h4 {
+  margin: 0 0 6px;
+  color: var(--emerald-950);
+  font-size: 0.96rem;
+}
+
+.approval-card p {
+  margin: 3px 0;
+  font-size: 0.84rem;
+  color: var(--ink-700);
+}
+
+.schedule-box {
+  background: var(--cream-50);
+  border: 1px solid var(--cream-200);
+  border-radius: 12px;
+  padding: 16px 18px;
+}
+
+.schedule-box h4 {
+  margin: 0 0 12px;
+  color: var(--emerald-900);
+  font-size: 0.95rem;
+}
+
+.schedule-list {
+  display: grid;
+  gap: 8px;
+}
+
+.schedule-row {
+  display: grid;
+  grid-template-columns: 44px 1fr auto;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.82rem;
+  padding: 7px 10px;
+  background: #fff;
+  border-radius: 8px;
+  border: 1px solid #ece6d9;
+}
+
+.sched-code {
+  background: var(--emerald-900);
+  color: var(--gold-400);
+  font-weight: 800;
+  font-size: 0.75rem;
+  text-align: center;
+  padding: 3px 6px;
+  border-radius: 6px;
+}
+
+.sched-desc {
+  color: var(--ink-700);
+}
+
+.sched-size {
+  font-weight: 700;
+  color: var(--emerald-800);
+  white-space: nowrap;
+}
+
+.infra-list {
+  margin: 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 8px;
+  font-size: 0.84rem;
+  line-height: 1.5;
+  color: var(--ink-700);
 }
 
 @media (max-width: 640px) {
