@@ -94,6 +94,7 @@ export const HOUSE_TYPES = {
     bedrooms: 4,
     bathrooms: 2,
     glbUrl: "/models/type-a-semid.glb",
+    planColorImg: "/assets/plan-a-color.png",
     planJpg: "/assets/plan-type-a.jpg",
     planMalay: "/assets/plan-a-malay.png",
     approvedPlanImg: "/assets/approvals/mbk-type-a-plan.jpg",
@@ -120,9 +121,26 @@ export const HOUSE_TYPES = {
       hero: { label: "Perspektif 3/4 Kiri", pos: [-18.5, 6.2, 18.5], target: [0.0, 2.1, -1.5] },
       front: { label: "Pandangan Hadapan", pos: [0.0, 2.5, 22.5], target: [0.0, 2.2, -1.0] },
       side: { label: "Perspektif Sisi Kanan", pos: [19.5, 4.8, 13.0], target: [0.5, 2.2, -2.0] },
+      inside: { label: "Dalam Ruang Tamu", pos: [6.65, 1.72, -4.55], target: [4.25, 1.15, -1.55], liftRoof: false },
       rear: { label: "Pandangan Belakang", pos: [0.0, 3.9, -24.5], target: [0.0, 2.4, -4.5] },
       dollhouse: { label: "Pelan 3D (Dollhouse)", pos: [10.5, 21.5, 13.5], target: [0.0, 0.8, -3.5], liftRoof: true },
       top: { label: "Pelan Atas (Top)", pos: [0.0, 28.0, -2.0], target: [0.0, 0.0, -2.0], liftRoof: true }
+    },
+    tourStops: [
+      { title: "1. Anjung Kereta — Muat 2 Kereta Sebelah-Menyebelah", pos: [11.5, 3.4, 10.5], target: [3.6, 1.2, 3.0], liftRoof: false },
+      { title: "2. Ruang Tamu — TV 65\", Sofa Keluarga, Langsir & Lukisan", pos: [6.65, 1.72, -4.55], target: [4.25, 1.15, -1.55], liftRoof: false },
+      { title: "3. Ruang Makan & Dapur — Set Meja Makan & Kabinet Penuh", pos: [3.2, 5.8, -3.8], target: [5.4, 1.0, -6.2], liftRoof: true },
+      { title: "4. Bilik Utama — Lantai Kayu Oak, Almari & Lampu Sisi", pos: [4.2, 6.2, 1.6], target: [1.5, 1.0, -2.2], liftRoof: true },
+      { title: "5. Pandangan Keseluruhan Pelan Lantai 3D (128.0 m²)", pos: [10.5, 21.5, 13.5], target: [0.0, 0.8, -3.5], liftRoof: true }
+    ],
+    fitoutEstimate: {
+      totalRM: "RM 48,500",
+      items: [
+        { label: "Kabinet Dapur, Dinding TV & Almari Bina-Dalam", price: "RM 19,500" },
+        { label: "Set Sofa L, Meja Makan 6 Kerusi & 4 Set Katil", price: "RM 15,800" },
+        { label: "Langsir Penuh, Lampu Pendant, Kipas & Lukisan Dinding", price: "RM 7,400" },
+        { label: "Lantai Laminasi Oak Bilik Tidur & Karpet", price: "RM 5,800" }
+      ]
     },
     rooms: [
       { id: "porch", name: "Anjung Kereta", en: "Car Porch", size: "50.0 m² (7.50m × 7.30m • 2 Kereta)", pos: [3.8, 1.4, 3.6], cam: [11.5, 3.5, 12.0] },
@@ -151,6 +169,7 @@ export const HOUSE_TYPES = {
     bedrooms: 4,
     bathrooms: 2,
     glbUrl: "/models/type-b-semid.glb",
+    planColorImg: "/assets/plan-b-color.png",
     planJpg: "/assets/plan-type-b.jpg",
     planMalay: "/assets/plan-b-malay.png",
     approvedPlanImg: "/assets/approvals/mbk-type-b-plan.jpg",
@@ -177,9 +196,26 @@ export const HOUSE_TYPES = {
       hero: { label: "Perspektif 3/4 Kanan", pos: [20.5, 5.8, 19.5], target: [0.0, 2.1, -0.5] },
       front: { label: "Pandangan Hadapan", pos: [0.0, 2.6, 25.5], target: [0.0, 2.1, 0.0] },
       side: { label: "Perspektif Sisi Kiri", pos: [-21.5, 5.4, 14.5], target: [-1.0, 2.1, -1.5] },
+      inside: { label: "Dalam Ruang Tamu", pos: [6.25, 1.70, -2.95], target: [10.45, 1.20, -1.35], liftRoof: false },
       rear: { label: "Pandangan Belakang", pos: [0.0, 3.8, -24.5], target: [0.0, 2.2, -3.0] },
       dollhouse: { label: "Pelan 3D (Dollhouse)", pos: [11.0, 23.0, 15.0], target: [0.0, 0.8, -2.0], liftRoof: true },
       top: { label: "Pelan Atas (Top)", pos: [0.0, 30.0, -1.5], target: [0.0, 0.0, -1.5], liftRoof: true }
+    },
+    tourStops: [
+      { title: "1. Anjung Kereta C-Portal & Taman Laman Terbuka", pos: [14.5, 3.5, 11.5], target: [8.8, 1.2, 2.8], liftRoof: false },
+      { title: "2. Ruang Tamu Sayap Tinggi — TV 65\", Langsir & Keluarga", pos: [6.25, 1.70, -2.95], target: [10.45, 1.20, -1.35], liftRoof: false },
+      { title: "3. Ruang Makan & Dapur Terbuka — Keluarga Makan & Lampu Pendant", pos: [7.5, 5.8, -1.5], target: [5.6, 1.0, -4.7], liftRoof: true },
+      { title: "4. Bilik Utama — Suite Taman Tepi dengan Lantai Oak & Almari", pos: [14.8, 6.2, -5.8], target: [10.0, 1.0, -5.1], liftRoof: true },
+      { title: "5. Pandangan Keseluruhan Pelan Lantai 3D (113.7 m²)", pos: [11.0, 23.0, 15.0], target: [0.0, 0.8, -2.0], liftRoof: true }
+    ],
+    fitoutEstimate: {
+      totalRM: "RM 45,900",
+      items: [
+        { label: "Kabinet Dapur Moden, Dinding TV & Almari Utama", price: "RM 18,500" },
+        { label: "Perabot Ruang Tamu, Meja Makan & Set 4 Bilik Tidur", price: "RM 14,900" },
+        { label: "Langsir Penuh, Lampu Pendant, Kipas & Hiasan Dinding", price: "RM 7,100" },
+        { label: "Lantai Laminasi Oak Bilik Tidur & Karpet", price: "RM 5,400" }
+      ]
     },
     rooms: [
       { id: "porch", name: "Anjung Kereta Portal", en: "Car Porch Wing", size: "32.0 m² (4.77m × 6.17m + C-Portal)", pos: [9.9, 1.4, 3.1], cam: [14.0, 3.5, 11.5] },

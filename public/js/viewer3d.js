@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+import { buildShowUnitFitout } from "./interiorStage.js";
 
 const LIGHTING_PRESETS = {
   pagi: {
@@ -53,7 +54,9 @@ const KNOWN_LAYERS = [
   "Doors_And_Windows",
   "Roof_Assembly",
   "Fencing_And_Gate",
-  "Interior_Furniture"
+  "Interior_Furniture",
+  "Interior_Lifestyle",
+  "CarPorch_Vehicles"
 ];
 
 export class HouseViewer3D {
@@ -110,11 +113,17 @@ export class HouseViewer3D {
     this.camAnim = null;
     this.autoRotate = false;
     this.currentRooms = [];
+    this.fitout = null;
+    this.fitoutMode = "inspirasi";
+    this.warmLights = false;
+    this.tourState = null;
+    this._animTick = 0;
     this.disposed = false;
 
     this._onResize = () => this.resize();
     this._onPointerDown = (e) => {
       this.pointerDownPos = { x: e.clientX, y: e.clientY };
+      if (this.tourState) this.stopTour();
     };
     this._onPointerUp = (e) => this._handleClick(e);
 
@@ -205,7 +214,8 @@ export class HouseViewer3D {
   }
 
   setLighting(key) {
-    const cfg = LIGHTING_PRESETS[key] || LIGHTING_PRESETS.pagi;
+    this.currentLighting = key || "pagi";
+    const cfg = LIGHTING_PRESETS[this.currentLighting] || LIGHTING_PRESETS.pagi;
     this.skyUniforms.topColor.value.setHex(cfg.skyTop);
     this.skyUniforms.bottomColor.value.setHex(cfg.skyBottom);
     this.scene.fog.color.setHex(cfg.fog);
@@ -216,12 +226,23 @@ export class HouseViewer3D {
     this.hemiLight.groundColor.setHex(cfg.hemiGround);
     this.hemiLight.intensity = cfg.hemiIntensity;
     this.renderer.toneMappingExposure = cfg.exposure;
+    this._syncInteriorLights(cfg);
+  }
+
+  setWarmLights(enabled) {
+    this.warmLights = !!enabled;
+    const cfg = LIGHTING_PRESETS[this.currentLighting || "pagi"] || LIGHTING_PRESETS.pagi;
+    this._syncInteriorLights(cfg);
+  }
+
+  _syncInteriorLights(cfg) {
+    const mult = this.warmLights ? Math.max(cfg.interiorGlow, 1.85) : cfg.interiorGlow;
     for (const pt of this.interiorLights) {
-      pt.intensity = cfg.interiorGlow;
+      pt.intensity = mult;
     }
   }
 
-  async loadModel(url, defaultCamera, rooms = []) {
+  async loadModel(url, defaultCamera, rooms = [], houseTypeId = null) {
     if (this.callbacks.onLoading) this.callbacks.onLoading(true, null);
     this.currentRooms = rooms;
     this.clearMeasurements();
@@ -230,6 +251,7 @@ export class HouseViewer3D {
       this.scene.remove(this.modelRoot);
       this.modelRoot = null;
     }
+    this.fitout = null;
     this.layerGroups = {};
 
     return new Promise((resolve, reject) => {
@@ -259,6 +281,18 @@ export class HouseViewer3D {
               }
             }
           });
+
+          // Inject procedural interior lifestyle staging, curtains, humans, lighting & porch vehicles
+          const resolvedType = houseTypeId || (url.includes("type-b") ? "typeB" : "typeA");
+          this.fitout = buildShowUnitFitout(resolvedType);
+          root.add(this.fitout.lifestyleGroup);
+          root.add(this.fitout.ceilingGroup);
+          root.add(this.fitout.vehiclesGroup);
+
+          if (!this.layerGroups["Roof_Assembly"]) this.layerGroups["Roof_Assembly"] = [];
+          this.layerGroups["Roof_Assembly"].push(this.fitout.ceilingGroup);
+          this.layerGroups["Interior_Lifestyle"] = [this.fitout.lifestyleGroup];
+          this.layerGroups["CarPorch_Vehicles"] = [this.fitout.vehiclesGroup];
 
           // Apply current layer visibility & clipping state
           this.modelRoot = root;
@@ -298,6 +332,24 @@ export class HouseViewer3D {
       const visible = this.layerVisibility[key] !== false;
       for (const n of nodes) n.visible = visible;
     }
+    // Keep ceiling fans/pendants hidden unless BOTH Roof_Assembly & Interior_Lifestyle are visible
+    if (this.fitout?.ceilingGroup) {
+      const roofOn = this.layerVisibility["Roof_Assembly"] !== false;
+      const lifestyleOn = this.layerVisibility["Interior_Lifestyle"] !== false;
+      this.fitout.ceilingGroup.visible = roofOn && lifestyleOn;
+    }
+  }
+
+  startTour(stops, onStep) {
+    if (!stops || !stops.length) return;
+    this.tourState = { stops, idx: 0, holdFrames: 170, timer: 165, onStep };
+  }
+
+  stopTour() {
+    if (!this.tourState) return;
+    const cb = this.tourState.onStep;
+    this.tourState = null;
+    if (cb) cb(null);
   }
 
   setRoofLift(meters) {
@@ -454,6 +506,25 @@ export class HouseViewer3D {
   _animate() {
     if (this.disposed) return;
     requestAnimationFrame(() => this._animate());
+
+    this._animTick++;
+    if (this.fitout && this._animTick % 3 === 0) {
+      this.fitout.updateAnimation(this._animTick * 0.016);
+    }
+
+    if (this.tourState && !this.camAnim) {
+      this.tourState.timer++;
+      if (this.tourState.timer >= this.tourState.holdFrames) {
+        const stop = this.tourState.stops[this.tourState.idx];
+        if (this.tourState.onStep) this.tourState.onStep(stop);
+        if (stop.liftRoof !== undefined && this.callbacks.onTourRoof) {
+          this.callbacks.onTourRoof(!!stop.liftRoof);
+        }
+        this.flyTo(stop.pos, stop.target, true);
+        this.tourState.timer = 0;
+        this.tourState.idx = (this.tourState.idx + 1) % this.tourState.stops.length;
+      }
+    }
 
     if (Math.abs(this.roofLiftCurrent - this.roofLiftTarget) > 0.005) {
       this.roofLiftCurrent += (this.roofLiftTarget - this.roofLiftCurrent) * 0.12;

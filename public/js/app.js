@@ -7,13 +7,15 @@ import { HouseViewer3D } from "./viewer3d.js";
 const html = htm.bind(React.createElement);
 
 const DEFAULT_LAYERS = [
-  { key: "Roof_Assembly", label: "Bumbung Genting 20° & Tangki Polytank 300-Gal", defaultOn: true },
+  { key: "Roof_Assembly", label: "Bumbung Genting 20°, Kipas & Tangki Polytank", defaultOn: true },
   { key: "CarPorch_Structure", label: "Struktur & Tiang RC Anjung Kereta", defaultOn: true },
+  { key: "CarPorch_Vehicles", label: "Simulasi Parkir Kereta & Landskap Laman", defaultOn: true },
+  { key: "Interior_Lifestyle", label: "Pakej ID: Langsir, Lukisan, TV, Lampu & Manusia", defaultOn: true },
+  { key: "Interior_Furniture", label: "Susun Atur Perabot & Kelengkapan Bilik", defaultOn: true },
   { key: "Exterior_Shell", label: "Dinding Luar & Dinding Api BOMBA (450mm)", defaultOn: true },
   { key: "Interior_Partitions", label: "Dinding Dalaman Bilik (Aras Rasuk 3.0m)", defaultOn: true },
   { key: "Doors_And_Windows", label: "Tingkap W1–W4 & Pintu D1–D4 (Jadual MBK)", defaultOn: true },
   { key: "Fencing_And_Gate", label: "Pagar 1500mm, Gate Ayun 4m, Peti Surat & Kebuk Sampah", defaultOn: true },
-  { key: "Interior_Furniture", label: "Susun Atur Perabot 3D", defaultOn: true },
   { key: "Site_And_Ground", label: "Tapak, Jalan 40', Parit OSD 600mm, Septik & Bomba", defaultOn: true }
 ];
 
@@ -47,8 +49,11 @@ function App() {
   const [selectedRoom, setSelectedRoom] = useState(null);
   const [sidebarTab, setSidebarTab] = useState("rooms");
   const [activeRenderIdx, setActiveRenderIdx] = useState(0);
-  const [planTab, setPlanTab] = useState("mbkPlan");
+  const [planTab, setPlanTab] = useState("planColor");
   const [siteTab, setSiteTab] = useState("sitePlan");
+  const [buyerMode, setBuyerMode] = useState("inspirasi");
+  const [warmLights, setWarmLights] = useState(true);
+  const [tourStep, setTourStep] = useState(null);
   const pendingCamRef = useRef(null);
   const [layers, setLayers] = useState(() =>
     Object.fromEntries(DEFAULT_LAYERS.map((l) => [l.key, l.defaultOn]))
@@ -69,6 +74,11 @@ function App() {
         setLoadError(err || null);
       },
       onMeasureUpdate: (res) => setMeasureResult(res),
+      onTourRoof: (lift) => {
+        setRoofOpen(lift);
+        setShowPins(lift);
+        setLayers((prev) => ({ ...prev, Roof_Assembly: !lift }));
+      },
       onPinsProject: (projected) => {
         for (const p of projected) {
           const el = pinElsRef.current[p.id];
@@ -106,6 +116,8 @@ function App() {
 
     setSelectedRoom(null);
     setActiveRenderIdx(0);
+    setTourStep(null);
+    v.stopTour();
     setActiveCam(targetCamKey);
     setRoofOpen(openRoofNow);
     setShowPins(openRoofNow);
@@ -114,8 +126,37 @@ function App() {
     const nextLayers = { ...layers, Roof_Assembly: !openRoofNow };
     setLayers(nextLayers);
     v.setLayerVisibilityMap(nextLayers);
-    v.loadModel(house.glbUrl, camCfg, house.rooms).catch(() => {});
+    v.setWarmLights(warmLights);
+    v.loadModel(house.glbUrl, camCfg, house.rooms, house.id).catch(() => {});
   }, [selectedType]);
+
+  useEffect(() => {
+    viewerRef.current?.setWarmLights(warmLights);
+  }, [warmLights]);
+
+  const handleBuyerMode = (mode) => {
+    setBuyerMode(mode);
+    const isId = mode === "inspirasi";
+    setWarmLights(isId);
+    setLayers((prev) => ({
+      ...prev,
+      Interior_Lifestyle: isId,
+      Interior_Furniture: isId,
+      CarPorch_Vehicles: isId
+    }));
+  };
+
+  const handleTourToggle = () => {
+    const v = viewerRef.current;
+    if (!v) return;
+    if (tourStep) {
+      v.stopTour();
+      setTourStep(null);
+    } else {
+      handleBuyerMode("inspirasi");
+      v.startTour(house.tourStops, (step) => setTourStep(step));
+    }
+  };
 
   // Keep lighting synchronized
   useEffect(() => {
@@ -301,18 +342,49 @@ function App() {
 
                 <div className="glass-bar">
                   <button
+                    className=${`hud-btn ${buyerMode === "inspirasi" ? "active" : ""}`}
+                    onClick=${() => handleBuyerMode("inspirasi")}
+                    title="Lihat Show-Unit lengkap perabot, langsir, lukisan, lampu, TV & manusia"
+                  >
+                    Inspirasi ID (Show-Unit)
+                  </button>
+                  <button
+                    className=${`hud-btn ${buyerMode === "asal" ? "active" : ""}`}
+                    onClick=${() => handleBuyerMode("asal")}
+                    title="Lihat unit standard serahan pemaju tanpa perabot tambahan"
+                  >
+                    Unit Asal
+                  </button>
+                  <button
+                    className=${`hud-btn ${tourStep ? "active" : ""}`}
+                    onClick=${handleTourToggle}
+                    title="Mulakan lawatan kamera automatik ke setiap bilik utama"
+                  >
+                    ${tourStep ? "Henti Lawatan" : "Lawatan Auto"}
+                  </button>
+                </div>
+
+                <div className="glass-bar">
+                  <button
                     className=${`hud-btn ${roofOpen ? "active" : ""}`}
                     onClick=${() => handleRoofToggle(!roofOpen)}
                     title="Buka atau tutup bumbung untuk melihat susun atur bilik dalaman"
                   >
-                    ${roofOpen ? "Tutup Bumbung" : "Pelan Dalam (Buka Bumbung)"}
+                    ${roofOpen ? "Tutup Bumbung" : "Pelan Dalam"}
                   </button>
                   <button
                     className=${`hud-btn ${singleUnit ? "active" : ""}`}
                     onClick=${handleSingleUnitToggle}
                     title="Lihat satu unit berasingan atau pasangan Semi-D penuh"
                   >
-                    ${singleUnit ? "Mod Seunit" : "Mod Berkembar (2 Unit)"}
+                    ${singleUnit ? "Mod Seunit" : "Berkembar"}
+                  </button>
+                  <button
+                    className=${`hud-btn ${warmLights ? "active" : ""}`}
+                    onClick=${() => setWarmLights(!warmLights)}
+                    title="Pasang atau padam lampu dalaman hangat 2700K"
+                  >
+                    Lampu
                   </button>
                   <button
                     className=${`hud-btn danger ${measureMode ? "active" : ""}`}
@@ -362,6 +434,15 @@ function App() {
                 </div>
               </div>
             </div>
+
+            ${tourStep
+              ? html`
+                  <div className="tour-banner">
+                    <span>✨ <strong>${tourStep.title}</strong></span>
+                    <button className="hud-btn" onClick=${handleTourToggle}>Tamat</button>
+                  </div>
+                `
+              : null}
 
             <!-- Measurement Result Pill -->
             ${measureMode
@@ -479,6 +560,27 @@ function App() {
                           `
                         )}
                       </div>
+
+                      ${buyerMode === "inspirasi" && house.fitoutEstimate
+                        ? html`
+                            <div className="fitout-5d-card">
+                              <div className="fitout-5d-head">
+                                <span>Anggaran Pakej ID Show-Unit (5D)</span>
+                                <strong className="mono">${house.fitoutEstimate.totalRM}</strong>
+                              </div>
+                              <div className="fitout-5d-rows">
+                                ${house.fitoutEstimate.items.map(
+                                  (it) => html`
+                                    <div key=${it.label} className="fitout-5d-row">
+                                      <span>${it.label}</span>
+                                      <strong className="mono">${it.price}</strong>
+                                    </div>
+                                  `
+                                )}
+                              </div>
+                            </div>
+                          `
+                        : null}
                     </div>
                   `
                 : null}
@@ -658,6 +760,12 @@ function App() {
             <div className="surface-card">
               <div className="tab-pills">
                 <button
+                  className=${`tab-pill ${planTab === "planColor" ? "active" : ""}`}
+                  onClick=${() => setPlanTab("planColor")}
+                >
+                  Pelan Berwarna (Furnished)
+                </button>
+                <button
                   className=${`tab-pill ${planTab === "mbkPlan" ? "active" : ""}`}
                   onClick=${() => setPlanTab("mbkPlan")}
                 >
@@ -696,6 +804,9 @@ function App() {
               </div>
 
               <div className="plan-frame">
+                ${planTab === "planColor"
+                  ? html`<img src=${house.planColorImg} alt=${`Pelan Lantai Berwarna Lengkap Perabot ${house.label}`} />`
+                  : null}
                 ${planTab === "mbkPlan"
                   ? html`<img src=${house.approvedPlanImg} alt=${`Pelan Lantai Lulus MBK ${house.label}`} />`
                   : null}

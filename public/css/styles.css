@@ -1083,6 +1083,67 @@ body {
   padding: 3px 2px 1px;
 }
 
+.tour-banner {
+  position: absolute;
+  top: 74px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(13, 38, 27, 0.92);
+  border: 1px solid var(--gold-400);
+  color: #fff;
+  padding: 8px 14px;
+  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.8rem;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+  z-index: 25;
+  white-space: nowrap;
+}
+
+.fitout-5d-card {
+  margin-top: 14px;
+  padding: 12px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(222, 192, 120, 0.35);
+}
+
+.fitout-5d-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.78rem;
+  color: var(--gold-200);
+  padding-bottom: 8px;
+  margin-bottom: 8px;
+  border-bottom: 1px solid rgba(222, 192, 120, 0.22);
+}
+
+.fitout-5d-head strong {
+  color: var(--gold-400);
+  font-size: 0.88rem;
+}
+
+.fitout-5d-rows {
+  display: grid;
+  gap: 6px;
+}
+
+.fitout-5d-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.71rem;
+  color: rgba(255, 255, 255, 0.82);
+}
+
+.fitout-5d-row strong {
+  color: #fff;
+  white-space: nowrap;
+}
+
 /* Official MBK Approvals & Window/Door Schedules */
 .approval-meta-grid {
   display: grid;
