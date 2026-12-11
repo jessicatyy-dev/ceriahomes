@@ -99,7 +99,12 @@ export const HOUSE_TYPES = {
     approvedPlanImg: "/assets/approvals/mbk-type-a-plan.jpg",
     approvedElevImg: "/assets/approvals/mbk-type-a-elev.jpg",
     gateDetailImg: "/assets/approvals/mbk-gate-refuse-detail.jpg",
-    posterRender: "/assets/poster-render-a.png",
+    posterRender: "/assets/renders/type-a-hero.jpg",
+    renders: [
+      { id: "a-hero", src: "/assets/renders/type-a-hero.jpg", label: "Perspektif 3/4 Kiri", camKey: "hero" },
+      { id: "a-front", src: "/assets/renders/type-a-front.jpg", label: "Pandangan Hadapan", camKey: "front" },
+      { id: "a-side", src: "/assets/renders/type-a-side.jpg", label: "Perspektif Sisi Kanan", camKey: "side" }
+    ],
     cadSvgFront: "/cad/type_a_elev.svg",
     cadSvgPlan: "/cad/type_a_plan.svg",
     cadDxfPlan: "/cad/type_a_plan.dxf",
@@ -112,9 +117,9 @@ export const HOUSE_TYPES = {
       "Anjakan sisi luas 4700 mm menempatkan tangki septik individu (MH1/MH2) & parit perimeter pratuang 225 mm"
     ],
     cameras: {
-      hero: { label: "Perspektif 3/4", pos: [18.5, 7.8, 19.5], target: [0.0, 2.2, -1.5] },
-      front: { label: "Pandangan Hadapan", pos: [0.0, 2.9, 23.5], target: [0.0, 2.4, -1.0] },
-      side: { label: "Pandangan Sisi (MBK)", pos: [22.5, 4.4, 2.0], target: [2.0, 2.4, -3.5] },
+      hero: { label: "Perspektif 3/4 Kiri", pos: [-18.5, 6.2, 18.5], target: [0.0, 2.1, -1.5] },
+      front: { label: "Pandangan Hadapan", pos: [0.0, 2.5, 22.5], target: [0.0, 2.2, -1.0] },
+      side: { label: "Perspektif Sisi Kanan", pos: [19.5, 4.8, 13.0], target: [0.5, 2.2, -2.0] },
       rear: { label: "Pandangan Belakang", pos: [0.0, 3.9, -24.5], target: [0.0, 2.4, -4.5] },
       dollhouse: { label: "Pelan 3D (Dollhouse)", pos: [10.5, 21.5, 13.5], target: [0.0, 0.8, -3.5], liftRoof: true },
       top: { label: "Pelan Atas (Top)", pos: [0.0, 28.0, -2.0], target: [0.0, 0.0, -2.0], liftRoof: true }
@@ -151,7 +156,12 @@ export const HOUSE_TYPES = {
     approvedPlanImg: "/assets/approvals/mbk-type-b-plan.jpg",
     approvedElevImg: "/assets/approvals/mbk-type-b-elev.jpg",
     gateDetailImg: "/assets/approvals/mbk-gate-refuse-detail.jpg",
-    posterRender: "/assets/poster-render-b.png",
+    posterRender: "/assets/renders/type-b-hero.jpg",
+    renders: [
+      { id: "b-hero", src: "/assets/renders/type-b-hero.jpg", label: "Perspektif 3/4 Kanan", camKey: "hero" },
+      { id: "b-front", src: "/assets/renders/type-b-front.jpg", label: "Pandangan Hadapan", camKey: "front" },
+      { id: "b-side", src: "/assets/renders/type-b-side.jpg", label: "Perspektif Sisi Kiri", camKey: "side" }
+    ],
     cadSvgFront: "/cad/type_b_elev.svg",
     cadSvgPlan: "/cad/type_b_plan.svg",
     cadDxfPlan: "/cad/type_b_plan.dxf",
@@ -164,9 +174,9 @@ export const HOUSE_TYPES = {
       "Taman laman hadapan terbuka + halaman tepi ekstra lebar 5.47 m menempatkan tangki septik individu & parit 225 mm"
     ],
     cameras: {
-      hero: { label: "Perspektif 3/4", pos: [22.0, 7.8, 20.5], target: [0.0, 2.1, -0.5] },
-      front: { label: "Pandangan Hadapan", pos: [0.0, 2.9, 27.0], target: [0.0, 2.2, 0.0] },
-      side: { label: "Pandangan Sisi (MBK)", pos: [24.5, 4.3, 3.5], target: [6.0, 2.3, -2.5] },
+      hero: { label: "Perspektif 3/4 Kanan", pos: [20.5, 5.8, 19.5], target: [0.0, 2.1, -0.5] },
+      front: { label: "Pandangan Hadapan", pos: [0.0, 2.6, 25.5], target: [0.0, 2.1, 0.0] },
+      side: { label: "Perspektif Sisi Kiri", pos: [-21.5, 5.4, 14.5], target: [-1.0, 2.1, -1.5] },
       rear: { label: "Pandangan Belakang", pos: [0.0, 3.8, -24.5], target: [0.0, 2.2, -3.0] },
       dollhouse: { label: "Pelan 3D (Dollhouse)", pos: [11.0, 23.0, 15.0], target: [0.0, 0.8, -2.0], liftRoof: true },
       top: { label: "Pelan Atas (Top)", pos: [0.0, 30.0, -1.5], target: [0.0, 0.0, -1.5], liftRoof: true }

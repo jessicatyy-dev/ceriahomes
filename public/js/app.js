@@ -46,8 +46,10 @@ function App() {
   const [showPins, setShowPins] = useState(init.current.v === "dollhouse");
   const [selectedRoom, setSelectedRoom] = useState(null);
   const [sidebarTab, setSidebarTab] = useState("rooms");
+  const [activeRenderIdx, setActiveRenderIdx] = useState(0);
   const [planTab, setPlanTab] = useState("mbkPlan");
   const [siteTab, setSiteTab] = useState("sitePlan");
+  const pendingCamRef = useRef(null);
   const [layers, setLayers] = useState(() =>
     Object.fromEntries(DEFAULT_LAYERS.map((l) => [l.key, l.defaultOn]))
   );
@@ -94,11 +96,16 @@ function App() {
     const v = viewerRef.current;
     if (!v) return;
     const isInitialLoad = init.current && !v.modelRoot;
-    const targetCamKey = isInitialLoad && house.cameras[init.current.v] ? init.current.v : "hero";
+    const requestedCam = pendingCamRef.current;
+    pendingCamRef.current = null;
+    const targetCamKey = requestedCam && house.cameras[requestedCam]
+      ? requestedCam
+      : (isInitialLoad && house.cameras[init.current.v] ? init.current.v : "hero");
     const camCfg = house.cameras[targetCamKey];
     const openRoofNow = !!camCfg.liftRoof;
 
     setSelectedRoom(null);
+    setActiveRenderIdx(0);
     setActiveCam(targetCamKey);
     setRoofOpen(openRoofNow);
     setShowPins(openRoofNow);
@@ -156,6 +163,17 @@ function App() {
       handleRoofToggle(false);
     }
     viewerRef.current.flyTo(cfg.pos, cfg.target, true);
+  };
+
+  const openRenderIn3D = (typeKey, camKey) => {
+    if (selectedType === typeKey) {
+      handleCameraPreset(camKey);
+    } else {
+      pendingCamRef.current = camKey;
+      setSelectedType(typeKey);
+    }
+    setSidebarTab("poster");
+    document.getElementById("viewer3d")?.scrollIntoView({ behavior: "smooth" });
   };
 
   const handleRoomClick = (room) => {
@@ -227,6 +245,7 @@ function App() {
 
           <nav className="nav-links">
             <a className="nav-link" href="#viewer3d">Paparan 3D</a>
+            <a className="nav-link" href="#gallery3d">Galeri Render</a>
             <a className="nav-link" href="#floorplans">Pelan & Elevasi</a>
             <a className="nav-link" href="#siteplan">Pelan Tapak & Lokasi</a>
             <a className="nav-link" href="#specs">Spesifikasi</a>
@@ -415,7 +434,7 @@ function App() {
                 className=${`inspector-tab ${sidebarTab === "poster" ? "active" : ""}`}
                 onClick=${() => setSidebarTab("poster")}
               >
-                Rujukan Poster
+                Galeri Render
               </button>
             </div>
 
@@ -503,22 +522,27 @@ function App() {
               ${sidebarTab === "poster"
                 ? html`
                     <div>
-                      <h3 className="panel-heading">Rujukan Perspektif & Pandangan Sisi</h3>
-                      <p style=${{ fontSize: "0.78rem", color: "rgba(255,255,255,0.78)", marginTop: 0 }}>
-                        Model 3D ini dibina menggunakan SolidCraft berdasarkan pelan CAD Lot 1185 dan gaya visual rasmi daripada poster KPH3.
+                      <h3 className="panel-heading">Padanan Render 3D (${house.label})</h3>
+                      <p style=${{ fontSize: "0.76rem", color: "rgba(255,255,255,0.78)", marginTop: 0, lineHeight: 1.45 }}>
+                        Klik mana-mana render seni bina di bawah untuk melaraskan kamera 3D interaktif ke sudut yang sepadan:
                       </p>
-                      <button
-                        className="cta-btn"
-                        style=${{ width: "100%", justifyContent: "center", marginBottom: "10px" }}
-                        onClick=${() => handleCameraPreset("side")}
-                      >
-                        Lihat Pandangan Sisi 3D Sebenar
-                      </button>
-                      <div className="poster-compare-card">
-                        <img src=${house.posterRender} alt=${`Render Poster ${house.label}`} />
-                        <div className="poster-compare-caption">
-                          Rujukan asal poster KPH3 (${house.label}) — warna bumbung genting konkrit gelap, tiang anjung arang gelap, tingkap berbingkai aluminium & pagar berangkai 1500mm.
-                        </div>
+                      <div className="sidebar-render-list">
+                        ${house.renders.map(
+                          (rnd) => html`
+                            <button
+                              key=${rnd.id}
+                              type="button"
+                              className=${`sidebar-render-card ${activeCam === rnd.camKey ? "active" : ""}`}
+                              onClick=${() => handleCameraPreset(rnd.camKey)}
+                            >
+                              <img src=${rnd.src} alt=${`${house.label} - ${rnd.label}`} />
+                              <div className="sidebar-render-meta">
+                                <span>${rnd.label}</span>
+                                <small>Lihat dalam 3D →</small>
+                              </div>
+                            </button>
+                          `
+                        )}
                       </div>
                     </div>
                   `
@@ -562,6 +586,48 @@ function App() {
               <span>No. Permit Pelan Bangunan</span>
               <strong className="mono" style=${{ fontSize: "0.78rem" }}>${PROJECT_INFO.approvals.buildingPlanRef}</strong>
             </div>
+          </div>
+        </div>
+
+        <!-- Architectural 6-Render Gallery Connected Directly to 3D Camera Angles -->
+        <div id="gallery3d" style=${{ marginBottom: "42px" }}>
+          <div className="section-header">
+            <div>
+              <div className="eyebrow">Galeri Render Arkitektur (6 Sudut Rasmi)</div>
+              <h2 className="section-title">Visual Perspektif Type A & Type B</h2>
+            </div>
+            <div style=${{ fontSize: "0.84rem", color: "#66736c" }}>
+              Pilih mana-mana sudut render untuk membuka model 3D pada perspektif tersebut
+            </div>
+          </div>
+
+          <div className="renders-gallery-grid">
+            ${[
+              ...HOUSE_TYPES.typeA.renders.map((r) => ({ ...r, typeKey: "typeA", typeTitle: "TYPE A • 40' × 70'" })),
+              ...HOUSE_TYPES.typeB.renders.map((r) => ({ ...r, typeKey: "typeB", typeTitle: "TYPE B • 54'–58' × 51'" }))
+            ].map(
+              (item) => html`
+                <div key=${item.id} className="render-showcase-card">
+                  <div className="render-showcase-media">
+                    <img src=${item.src} alt=${`${item.typeTitle} - ${item.label}`} loading="lazy" />
+                    <span className="render-type-badge">${item.typeTitle}</span>
+                  </div>
+                  <div className="render-showcase-footer">
+                    <div>
+                      <strong>${item.label}</strong>
+                      <small>${item.typeKey === "typeA" ? "Anjung Flat Moden • Lulus 128.0 m²" : "Sayap Bertingkat • Lulus 113.7 m²"}</small>
+                    </div>
+                    <button
+                      type="button"
+                      className="render-3d-jump"
+                      onClick=${() => openRenderIn3D(item.typeKey, item.camKey)}
+                    >
+                      Lihat 3D →
+                    </button>
+                  </div>
+                </div>
+              `
+            )}
           </div>
         </div>
 
@@ -680,10 +746,25 @@ function App() {
 
               <div style=${{ marginTop: "18px" }}>
                 <img
-                  src=${house.posterRender}
-                  alt=${house.title}
-                  style=${{ width: "100%", borderRadius: "12px", border: "1px solid #e5dfd2" }}
+                  src=${(house.renders[activeRenderIdx] || house.renders[0]).src}
+                  alt=${`${house.title} - ${(house.renders[activeRenderIdx] || house.renders[0]).label}`}
+                  style=${{ width: "100%", borderRadius: "12px", border: "1px solid #e5dfd2", aspectRatio: "16/9", objectFit: "cover" }}
                 />
+                <div className="mini-render-thumbs">
+                  ${house.renders.map(
+                    (rnd, idx) => html`
+                      <button
+                        key=${rnd.id}
+                        type="button"
+                        className=${`mini-render-btn ${activeRenderIdx === idx ? "active" : ""}`}
+                        onClick=${() => setActiveRenderIdx(idx)}
+                      >
+                        <img src=${rnd.src} alt=${rnd.label} />
+                        <span>${rnd.label}</span>
+                      </button>
+                    `
+                  )}
+                </div>
               </div>
             </div>
           </div>

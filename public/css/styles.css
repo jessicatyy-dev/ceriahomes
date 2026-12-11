@@ -901,6 +901,186 @@ body {
   .footer-inner {
     grid-template-columns: 1fr;
   }
+  .renders-gallery-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .renders-gallery-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* 6-Render Architectural Gallery & Sidebar Sync Cards */
+.sidebar-render-list {
+  display: grid;
+  gap: 10px;
+}
+
+.sidebar-render-card {
+  width: 100%;
+  border: 1px solid rgba(222, 192, 120, 0.22);
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 10px;
+  padding: 6px;
+  color: #fff;
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 0.16s, background 0.16s, transform 0.16s;
+}
+
+.sidebar-render-card:hover,
+.sidebar-render-card.active {
+  border-color: var(--gold-400);
+  background: rgba(222, 192, 120, 0.14);
+}
+
+.sidebar-render-card img {
+  width: 100%;
+  aspect-ratio: 16/9;
+  object-fit: cover;
+  border-radius: 7px;
+  display: block;
+}
+
+.sidebar-render-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 4px 2px;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.sidebar-render-meta small {
+  color: var(--gold-400);
+  font-size: 0.72rem;
+}
+
+.renders-gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.render-showcase-card {
+  background: #fff;
+  border: 1px solid var(--cream-200);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  box-shadow: 0 8px 24px rgba(13, 38, 27, 0.06);
+  display: flex;
+  flex-direction: column;
+}
+
+.render-showcase-media {
+  position: relative;
+  overflow: hidden;
+  background: #1d2227;
+}
+
+.render-showcase-media img {
+  width: 100%;
+  aspect-ratio: 16/9;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.3s ease;
+}
+
+.render-showcase-card:hover .render-showcase-media img {
+  transform: scale(1.03);
+}
+
+.render-type-badge {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  background: rgba(13, 38, 27, 0.88);
+  color: var(--gold-200);
+  border: 1px solid rgba(222, 192, 120, 0.45);
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+}
+
+.render-showcase-footer {
+  padding: 12px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.render-showcase-footer strong {
+  display: block;
+  font-size: 0.88rem;
+  color: var(--emerald-950);
+}
+
+.render-showcase-footer small {
+  display: block;
+  font-size: 0.74rem;
+  color: var(--ink-500);
+  margin-top: 2px;
+}
+
+.render-3d-jump {
+  border: none;
+  background: var(--emerald-900);
+  color: var(--gold-200);
+  border-radius: 8px;
+  padding: 7px 11px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.16s, color 0.16s;
+}
+
+.render-3d-jump:hover {
+  background: var(--emerald-700);
+  color: #fff;
+}
+
+.mini-render-thumbs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.mini-render-btn {
+  border: 2px solid var(--cream-200);
+  background: #fff;
+  border-radius: 8px;
+  padding: 3px;
+  cursor: pointer;
+  text-align: center;
+  transition: border-color 0.15s;
+}
+
+.mini-render-btn.active,
+.mini-render-btn:hover {
+  border-color: var(--emerald-700);
+}
+
+.mini-render-btn img {
+  width: 100%;
+  aspect-ratio: 16/9;
+  object-fit: cover;
+  border-radius: 5px;
+  display: block;
+}
+
+.mini-render-btn span {
+  display: block;
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--ink-700);
+  padding: 3px 2px 1px;
 }
 
 /* Official MBK Approvals & Window/Door Schedules */

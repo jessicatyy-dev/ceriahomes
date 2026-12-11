@@ -23,8 +23,22 @@ export default {
             engineer: "FL Loh Consultancy (Ir. Loh Fook Loon)"
           },
           types: [
-            { id: "type-a", label: "Rumah Berkembar Setingkat Type A", count: 22, lot: "40' x 70'", builtUpSqm: 128.0 },
-            { id: "type-b", label: "Rumah Berkembar Setingkat Type B", count: 6, lot: "54'-58' x 51'", builtUpSqm: 113.7 }
+            {
+              id: "type-a",
+              label: "Rumah Berkembar Setingkat Type A",
+              count: 22,
+              lot: "40' x 70'",
+              builtUpSqm: 128.0,
+              renders: ["/assets/renders/type-a-hero.jpg", "/assets/renders/type-a-front.jpg", "/assets/renders/type-a-side.jpg"]
+            },
+            {
+              id: "type-b",
+              label: "Rumah Berkembar Setingkat Type B",
+              count: 6,
+              lot: "54'-58' x 51'",
+              builtUpSqm: 113.7,
+              renders: ["/assets/renders/type-b-hero.jpg", "/assets/renders/type-b-front.jpg", "/assets/renders/type-b-side.jpg"]
+            }
           ]
         },
         { headers: { "Cache-Control": "public, max-age=300" } }
