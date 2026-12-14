@@ -7,7 +7,7 @@ export default {
       return Response.json(
         {
           project: "Taman Kampung Padang Hills 3",
-          developer: "Ceria Home Sdn Bhd (928086-X)",
+          developer: "Ceria Homes Sdn Bhd (928086-X)",
           proprietor: "Nilaitek (M) Sdn Bhd (206427-U)",
           location: "Lot PT 156924 – Lot PT 156951 (Lot 1185), Lorong Kg. Padang Permai 24, Mukim Kuala Kuantan, Pahang",
           gps: { lat: 3.855738, lng: 103.250286 },
@@ -52,7 +52,7 @@ export default {
           totalUnits: 28,
           ptRange: "PT 156924 – PT 156951",
           summary: { typeA: 22, typeB: 6 },
-          note: "Daftar lot contoh untuk demo interaktif — pengesahan status terkini melalui jualan Ceria Home Sdn Bhd."
+          note: "Daftar lot contoh untuk demo interaktif — pengesahan status terkini melalui jualan Ceria Homes Sdn Bhd."
         },
         { headers: { "Cache-Control": "public, max-age=60" } }
       );
@@ -90,8 +90,8 @@ export default {
             financing,
             fitoutQuote,
             message: fitoutQuote?.totalFormatted
-              ? `Sebut harga 5D (${fitoutQuote.totalFormatted})${selectedLot ? ` untuk ${selectedLot}` : ""} & pertanyaan (${refCode}) diterima! Wakil Ceria Home akan menghubungi anda.`
-              : `Pertanyaan (${refCode}) diterima. Wakil jualan Ceria Home Sdn Bhd akan menghubungi anda.`,
+              ? `Sebut harga 5D (${fitoutQuote.totalFormatted})${selectedLot ? ` untuk ${selectedLot}` : ""} & pertanyaan (${refCode}) diterima! Wakil Ceria Homes akan menghubungi anda.`
+              : `Pertanyaan (${refCode}) diterima. Wakil jualan Ceria Homes Sdn Bhd akan menghubungi anda.`,
             contacts: ["011-113 38185", "012-638 1385", "011-113 38310", "012-638 1395"]
           },
           { status: 200 }

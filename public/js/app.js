@@ -677,7 +677,7 @@ function App() {
       <header className="topbar">
         <div className="topbar-inner">
           <div className="brand-group">
-            <div className="brand-badge">CERIA HOME</div>
+            <div className="brand-badge">CERIA HOMES</div>
             <div className="brand-titles">
               <h1>${PROJECT_INFO.title}</h1>
               <span>${PROJECT_INFO.subtitle} • Kuantan, Pahang</span>

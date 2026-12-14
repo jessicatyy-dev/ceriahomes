@@ -2,7 +2,7 @@
   "name": "ceriahomes-kph3",
   "version": "1.0.0",
   "private": true,
-  "description": "Interactive 3D Architectural Viewer & Client Showcase for Taman Kampung Padang Hills 3 by Ceria Home Sdn Bhd",
+  "description": "Interactive 3D Architectural Viewer & Client Showcase for Taman Kampung Padang Hills 3 by Ceria Homes Sdn Bhd",
   "scripts": {
     "dev": "wrangler dev",
     "deploy": "wrangler deploy",

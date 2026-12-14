@@ -8,7 +8,7 @@ export const PROJECT_INFO = {
   gps: "3.855738, 103.250286",
   gpsCoords: { lat: 3.855738, lng: 103.250286 },
   tenure: "Hakmilik Kekal (Freehold)",
-  developer: "Ceria Home Sdn Bhd",
+  developer: "Ceria Homes Sdn Bhd",
   regNo: "928086-X",
   summaryBadges: [
     "Hakmilik Kekal (Freehold)",
@@ -26,7 +26,7 @@ export const PROJECT_INFO = {
     infraPlanDate: "08 November 2021",
     infraDrawings: "LOH / 2018 / 109 - RD & EWk/ESCP",
     engineer: "FL Loh Consultancy (Ir. Loh Fook Loon)",
-    proprietor: "Nilaitek (M) Sdn Bhd (206427-U) • Pemaju Pemasaran: Ceria Home Sdn Bhd (928086-X)"
+    proprietor: "Nilaitek (M) Sdn Bhd (206427-U) • Pemaju Pemasaran: Ceria Homes Sdn Bhd (928086-X)"
   },
   contacts: [
     { phone: "011-113 38185", tel: "tel:+601111338185", wa: "https://wa.me/601111338185" },

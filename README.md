@@ -1,6 +1,6 @@
 # Ceria Homes — Taman Kampung Padang Hills 3 (3D Interactive Client Viewer)
 
-Interactive 3D architectural web viewer & project showcase for **Taman Kampung Padang Hills 3** (28 Exclusive Single-Storey Semi-Detached Homes in Kuantan, Pahang) developed by **Ceria Home Sdn Bhd (928086-X)**.
+Interactive 3D architectural web viewer & project showcase for **Taman Kampung Padang Hills 3** (28 Exclusive Single-Storey Semi-Detached Homes in Kuantan, Pahang) developed by **Ceria Homes Sdn Bhd (928086-X)**.
 
 Built following `software.md` guidelines:
 - **Frontend Stack**: React 18 (ES Modules + `htm`), HTML5, CSS3, Three.js WebGL (`GLTFLoader`, `OrbitControls`, `RoomEnvironment`) — zero local build step required.
