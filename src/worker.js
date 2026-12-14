@@ -45,11 +45,26 @@ export default {
       );
     }
 
+    if (url.pathname === "/api/lots") {
+      return Response.json(
+        {
+          project: "Taman Kampung Padang Hills 3",
+          totalUnits: 28,
+          ptRange: "PT 156924 – PT 156951",
+          summary: { typeA: 22, typeB: 6 },
+          note: "Daftar lot contoh untuk demo interaktif — pengesahan status terkini melalui jualan Ceria Home Sdn Bhd."
+        },
+        { headers: { "Cache-Control": "public, max-age=60" } }
+      );
+    }
+
     if (url.pathname === "/api/inquiry" && request.method === "POST") {
       try {
         const body = await request.json();
         const unitInterest = body?.unitType || "Type A";
+        const selectedLot = body?.selectedLot || null;
         const theme = body?.theme || "tropika";
+        const financing = body?.financing || null;
         const fitoutQuote = body?.fitoutQuote || null;
         const refCode = `KPH3-${Date.now().toString(36).slice(-5).toUpperCase()}`;
         console.log(
@@ -57,7 +72,9 @@ export default {
             event: "inquiry_received",
             refCode,
             unitInterest,
+            selectedLot,
             theme,
+            financingMode: financing?.mode || null,
             fitoutTotalRM: fitoutQuote?.totalRM || null,
             packageCount: Array.isArray(fitoutQuote?.packages) ? fitoutQuote.packages.length : 0
           })
@@ -68,10 +85,12 @@ export default {
             refCode,
             receivedAt: new Date().toISOString(),
             unitInterest,
+            selectedLot,
             theme,
+            financing,
             fitoutQuote,
             message: fitoutQuote?.totalFormatted
-              ? `Sebut harga 5D (${fitoutQuote.totalFormatted}) & pertanyaan (${refCode}) diterima! Wakil Ceria Home akan menghubungi anda.`
+              ? `Sebut harga 5D (${fitoutQuote.totalFormatted})${selectedLot ? ` untuk ${selectedLot}` : ""} & pertanyaan (${refCode}) diterima! Wakil Ceria Home akan menghubungi anda.`
               : `Pertanyaan (${refCode}) diterima. Wakil jualan Ceria Home Sdn Bhd akan menghubungi anda.`,
             contacts: ["011-113 38185", "012-638 1385", "011-113 38310", "012-638 1395"]
           },

@@ -6,12 +6,32 @@ import {
   HOUSE_TYPES,
   ROOM_THEMES,
   FITOUT_PACKAGES_5D,
+  FITOUT_SPEC_TIERS,
+  LOAN_PRESETS,
+  LOAN_DEFAULT_REF_PRICES,
+  MASTERPLAN_LOTS,
   WALK_WAYPOINTS,
   AERIAL_360_DATA
 } from "./projectData.js";
 import { HouseViewer3D } from "./viewer3d.js";
 
 const html = htm.bind(React.createElement);
+
+function calcMonthlyInstallment(principal, annualRatePct, years) {
+  if (!principal || principal <= 0 || !years) return 0;
+  const r = annualRatePct / 100 / 12;
+  const n = years * 12;
+  if (r === 0) return Math.round(principal / n);
+  return Math.round((principal * r) / (1 - Math.pow(1 + r, -n)));
+}
+
+function groupPairs(lots) {
+  const out = [];
+  for (let i = 0; i < lots.length; i += 2) {
+    out.push(lots.slice(i, i + 2));
+  }
+  return out;
+}
 
 const DEFAULT_LAYERS = [
   { key: "Roof_Assembly", label: "Bumbung Genting 20°, Kipas & Tangki Polytank", defaultOn: true },
@@ -149,6 +169,18 @@ function App() {
   const [selectedAerialSpot, setSelectedAerialSpot] = useState(AERIAL_360_DATA.hotspots[0]);
   const [aerialCustomLoaded, setAerialCustomLoaded] = useState(false);
 
+  // Masterplan 28-lot selector + Malaysian LPPSA / Bank / SJKP loan calculator states
+  const [selectedLot, setSelectedLot] = useState(() => MASTERPLAN_LOTS.find((l) => l.code === "A-01") || MASTERPLAN_LOTS[0]);
+  const [lotExplicitlyChosen, setLotExplicitlyChosen] = useState(false);
+  const [lotFilter, setLotFilter] = useState("all");
+  const [loanMode, setLoanMode] = useState("lppsa");
+  const [basePrice, setBasePrice] = useState(LOAN_DEFAULT_REF_PRICES[init.current.t] || 380000);
+  const [customPriceEdited, setCustomPriceEdited] = useState(false);
+  const [bumiDiscount, setBumiDiscount] = useState(false);
+  const [includeIdInLoan, setIncludeIdInLoan] = useState(false);
+  const [loanYears, setLoanYears] = useState(35);
+  const [netSalary, setNetSalary] = useState(4800);
+
   const pendingCamRef = useRef(null);
   const [layers, setLayers] = useState(() =>
     Object.fromEntries(DEFAULT_LAYERS.map((l) => [l.key, l.defaultOn]))
@@ -162,7 +194,7 @@ function App() {
   const pinElsRef = useRef({});
   const aerialPinElsRef = useRef({});
 
-  // Compute live 5D BoQ selection & totals
+  // Compute live 5D BoQ selection & matching spec tier
   const boqSummary = useMemo(() => {
     const selectedItems = FITOUT_PACKAGES_5D.filter((p) => pkgState[p.id]).map((p) => ({
       id: p.id,
@@ -173,9 +205,45 @@ function App() {
     }));
     const totalRM = selectedItems.reduce((acc, it) => acc + it.price, 0);
     const totalFormatted = formatRM(totalRM);
-    const monthlyAddOnRM = Math.round(totalRM * 0.00449); // ~4.15% / 35 yrs illustrative financing factor
+    const monthlyAddOnRM = Math.round(totalRM * 0.00449);
     return { selectedItems, totalRM, totalFormatted, monthlyAddOnRM };
   }, [pkgState, selectedType]);
+
+  const activeSpecTier = useMemo(() => {
+    for (const t of FITOUT_SPEC_TIERS) {
+      const match = FITOUT_PACKAGES_5D.every((p) => !!pkgState[p.id] === !!t.pkgMap[p.id]);
+      if (match) return t;
+    }
+    return { id: "custom", label: "Kustom", badge: "Pilihan BoQ" };
+  }, [pkgState]);
+
+  const loanSummary = useMemo(() => {
+    const preset = LOAN_PRESETS[loanMode] || LOAN_PRESETS.lppsa;
+    const netHousePrice = Math.round(basePrice * (bumiDiscount ? 0.93 : 1));
+    const houseLoanRM = Math.round(netHousePrice * preset.ltv);
+    const depositRM = netHousePrice - houseLoanRM;
+    const combinedLoanRM = houseLoanRM + (includeIdInLoan ? boqSummary.totalRM : 0);
+    const monthlyHouseRM = calcMonthlyInstallment(houseLoanRM, preset.rate, loanYears);
+    const monthlyCombinedRM = calcMonthlyInstallment(combinedLoanRM, preset.rate, loanYears);
+    const dsrPct = netSalary > 0 ? Math.min(120, Math.round((monthlyCombinedRM / netSalary) * 100)) : 0;
+    const dsrStatus =
+      dsrPct <= 55
+        ? { label: "Layak Tinggi (Selesa)", cls: "good" }
+        : dsrPct <= 68
+          ? { label: "Sederhana / Pertimbang Gabung Nama", cls: "warn" }
+          : { label: "Tinggi — Cadang Gabung Pemohon / Tambah Tempoh", cls: "high" };
+    return {
+      preset,
+      netHousePrice,
+      houseLoanRM,
+      depositRM,
+      combinedLoanRM,
+      monthlyHouseRM,
+      monthlyCombinedRM,
+      dsrPct,
+      dsrStatus
+    };
+  }, [loanMode, basePrice, bumiDiscount, includeIdInLoan, loanYears, netSalary, boqSummary.totalRM]);
 
   const activeTheme = ROOM_THEMES[themeId] || ROOM_THEMES.tropika;
 
@@ -235,6 +303,9 @@ function App() {
 
   // Load selected GLB model when switching Type A / Type B
   useEffect(() => {
+    if (!customPriceEdited) {
+      setBasePrice(LOAN_DEFAULT_REF_PRICES[selectedType] || 380000);
+    }
     const v = viewerRef.current;
     if (!v) return;
     const isInitialLoad = init.current && !v.modelRoot;
@@ -322,6 +393,37 @@ function App() {
   const handlePackageToggle = (pkgId, checked) => {
     handleBuyerMode("inspirasi");
     setPkgState((prev) => ({ ...prev, [pkgId]: checked }));
+  };
+
+  const handleSelectSpecTier = (tier) => {
+    setPkgState({ ...tier.pkgMap });
+    const hasAny = Object.values(tier.pkgMap).some(Boolean);
+    handleBuyerMode(hasAny ? "inspirasi" : "asal");
+  };
+
+  const handleSelectLot = (lot) => {
+    setSelectedLot(lot);
+    setLotExplicitlyChosen(true);
+    if (!customPriceEdited) {
+      setBasePrice(LOAN_DEFAULT_REF_PRICES[lot.typeId] || 380000);
+    }
+  };
+
+  const handleInspectLotIn3D = (lot) => {
+    handleSelectLot(lot);
+    setAerialMode(false);
+    setWalkMode(false);
+    viewerRef.current?.setAerialMode(false);
+    viewerRef.current?.setWalkMode(false);
+    setSingleUnit(true);
+    viewerRef.current?.setSingleUnitMode(true, lot.pairSide);
+    if (selectedType === lot.typeId) {
+      handleCameraPreset("hero");
+    } else {
+      pendingCamRef.current = "hero";
+      setSelectedType(lot.typeId);
+    }
+    document.getElementById("viewer3d")?.scrollIntoView({ behavior: "smooth" });
   };
 
   const handleWalkToggle = (forceState = null) => {
@@ -499,12 +601,20 @@ function App() {
   const buildQuoteText = () => {
     const unitLabel = selectedType === "typeA" ? "Type A (40' x 70')" : "Type B (54'-58' x 51')";
     const lines = boqSummary.selectedItems.map((it) => `• ${it.label} (${it.qty}): ${formatRM(it.price)}`);
+    const lotLine = lotExplicitlyChosen && selectedLot
+      ? `Unit Lot Dipilih: ${selectedLot.code} (${selectedLot.pt} • ${selectedLot.lotTag})`
+      : null;
+    const finLine = `Pembiayaan: ${loanSummary.preset.label} (${loanYears} thn) • Anggaran ${formatRM(loanSummary.monthlyCombinedRM)}/bln`;
     return [
       `Sebut Harga 5D KPH3 — ${unitLabel}`,
-      `Tema Pilihan: ${activeTheme.label}`,
+      lotLine,
+      `Peringkat & Tema: Pakej ${activeSpecTier.label} • ${activeTheme.label}`,
       lines.length ? lines.join("\n") : "• Unit Standard Pemaju (Tiada pakej ID tambahan)",
-      `Jumlah Pakej 5D: ${boqSummary.totalFormatted} (Anggaran +${formatRM(boqSummary.monthlyAddOnRM)}/bln)`
-    ].join("\n");
+      `Jumlah Pakej 5D: ${boqSummary.totalFormatted} (Anggaran +${formatRM(boqSummary.monthlyAddOnRM)}/bln)`,
+      finLine
+    ]
+      .filter(Boolean)
+      .join("\n");
   };
 
   const handleApplyQuoteToForm = () => {
@@ -525,7 +635,15 @@ function App() {
     try {
       const payload = {
         ...formState,
+        selectedLot: lotExplicitlyChosen && selectedLot ? `${selectedLot.code} (${selectedLot.pt})` : null,
         theme: themeId,
+        specTier: activeSpecTier.id,
+        financing: {
+          mode: loanSummary.preset.id,
+          years: loanYears,
+          netHousePrice: loanSummary.netHousePrice,
+          monthlyEstimatedRM: loanSummary.monthlyCombinedRM
+        },
         fitoutQuote: {
           totalRM: boqSummary.totalRM,
           totalFormatted: boqSummary.totalFormatted,
@@ -577,6 +695,7 @@ function App() {
             >
               360° Udara
             </a>
+            <a className="nav-link" href="#masterplan">28 Unit & Pinjaman</a>
             <a className="nav-link" href="#gallery3d">Galeri Render</a>
             <a className="nav-link" href="#floorplans">Pelan & Brosur</a>
             <a className="nav-link" href="#specs">Spesifikasi</a>
@@ -1054,8 +1173,8 @@ function App() {
                         )}
                       </div>
 
-                      <div style=${{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "8px" }}>
-                        <h3 className="panel-heading" style=${{ margin: 0 }}>2. Pakej 5D BoQ (${house.label})</h3>
+                      <div style=${{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "6px" }}>
+                        <h3 className="panel-heading" style=${{ margin: 0 }}>2. Pakej Silver / Gold & 5D (${house.label})</h3>
                         <button
                           type="button"
                           className="walk-wp-btn"
@@ -1067,6 +1186,23 @@ function App() {
                         >
                           Masuk Bilik 4 →
                         </button>
+                      </div>
+
+                      <div className="tier-pills">
+                        ${FITOUT_SPEC_TIERS.map(
+                          (tier) => html`
+                            <button
+                              key=${tier.id}
+                              type="button"
+                              className=${`tier-pill ${activeSpecTier.id === tier.id ? "active" : ""}`}
+                              onClick=${() => handleSelectSpecTier(tier)}
+                              title=${tier.badge}
+                            >
+                              <strong>${tier.label}</strong>
+                              <small>${tier.badge}</small>
+                            </button>
+                          `
+                        )}
                       </div>
 
                       <div className="boq-list">
@@ -1095,11 +1231,12 @@ function App() {
 
                       <div className="boq-total-box">
                         <div className="boq-total-row">
-                          <span>Jumlah Anggaran Pakej ID (5D)</span>
+                          <span>Jumlah Pakej ${activeSpecTier.label} (5D)</span>
                           <strong className="mono">${boqSummary.totalFormatted}</strong>
                         </div>
-                        <div style=${{ fontSize: "0.69rem", color: "rgba(255,255,255,0.72)" }}>
-                          Anggaran tambahan pinjaman ~${formatRM(boqSummary.monthlyAddOnRM)} / bulan (35 thn @ ~4.15%)
+                        <div style=${{ fontSize: "0.69rem", color: "rgba(255,255,255,0.74)", display: "flex", justifyContent: "space-between", alignItems: "center", gap: "6px", flexWrap: "wrap" }}>
+                          <span>${loanSummary.preset.label}: ${formatRM(loanSummary.monthlyCombinedRM)}/bln</span>
+                          <a href="#masterplan" style=${{ color: "#dec078", fontWeight: 700, textDecoration: "none" }}>Kira LPPSA / Plot →</a>
                         </div>
                         <div className="boq-actions">
                           <button type="button" className="boq-action-btn primary" onClick=${handleApplyQuoteToForm}>
@@ -1407,6 +1544,273 @@ function App() {
                   )}
                 </div>
               </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 2B: Interactive 28-Unit Masterplan Availability & Malaysian LPPSA/Bank Loan Calculator -->
+      <section id="masterplan" className="content-band" style=${{ paddingTop: "10px", paddingBottom: "18px" }}>
+        <div className="section-header">
+          <div>
+            <div className="eyebrow">Peta Interaktif 28 Unit &amp; Semakan Kelayakan Pembiayaan</div>
+            <h2 className="section-title">Pilih Plot Lot (PT 156924–PT 156951) &amp; Kira Ansuran LPPSA / Bank</h2>
+          </div>
+          <div style=${{ fontSize: "0.82rem", color: "#66736c" }}>
+            Status unit di bawah ialah simulasi demo — klik mana-mana plot untuk terus lihat model 3D unit tersebut
+          </div>
+        </div>
+
+        <div className="masterplan-grid">
+          <!-- Left: Real-Orientation 28-Lot Availability Board -->
+          <div className="surface-card">
+            <div className="lot-filter-bar">
+              ${[
+                { k: "all", label: `Semua (${MASTERPLAN_LOTS.length})` },
+                { k: "available", label: `Tersedia (${MASTERPLAN_LOTS.filter((l) => l.status === "available").length})` },
+                { k: "typeA", label: "Type A (22)" },
+                { k: "typeB", label: "Type B (6)" },
+                { k: "corner", label: "Lot Sudut / Tanah Luas" }
+              ].map(
+                (f) => html`
+                  <button
+                    key=${f.k}
+                    type="button"
+                    className=${`tab-pill ${lotFilter === f.k ? "active" : ""}`}
+                    onClick=${() => setLotFilter(f.k)}
+                  >
+                    ${f.label}
+                  </button>
+                `
+              )}
+            </div>
+
+            <div className="lot-legend">
+              <span><span className="lot-legend-dot" style=${{ background: "#dff3e6", border: "1px solid #7cc097" }}></span>Tersedia</span>
+              <span><span className="lot-legend-dot" style=${{ background: "#fff2cf", border: "1px solid #e2b44b" }}></span>Tempahan</span>
+              <span><span className="lot-legend-dot" style=${{ background: "#e3e6e4", border: "1px solid #c2c8c5" }}></span>Terjual</span>
+              <span><span className="lot-legend-dot" style=${{ background: "#fff", border: "2px solid #c7a14a" }}></span>Lot Hujung / Ekstra Tanah</span>
+            </div>
+
+            <div className="lot-board">
+              ${[
+                { key: "typeB", title: "Zon Semi-D Type B • 54'–58' × 51' (6 Unit • Hadap Tenggara)" },
+                { key: "road", title: "road" },
+                { key: "typeANW", title: "Zon Semi-D Type A (Baris Barat Laut • 40' × 70' • 10 Unit)" },
+                { key: "typeASE", title: "Zon Semi-D Type A (Baris Tenggara • 40' × 70' • 12 Unit)" }
+              ].map((band) => {
+                if (band.key === "road") {
+                  return html`
+                    <div key="road" className="road-spine-bar mono">
+                      JALAN PREMIX DALAMAN 40' (12.192m) • PARIT OSD 600mm • 4 PILI BOMBA
+                    </div>
+                  `;
+                }
+                const rowLots = MASTERPLAN_LOTS.filter((l) => l.row === band.key);
+                return html`
+                  <div key=${band.key}>
+                    <div className="lot-zone-label">${band.title}</div>
+                    <div className="lot-row-flex">
+                      ${groupPairs(rowLots).map(
+                        (pair, idx) => html`
+                          <div key=${`${band.key}-${idx}`} className="lot-pair">
+                            ${pair.map((lot) => {
+                              const matches =
+                                lotFilter === "all" ||
+                                (lotFilter === "available" && lot.status === "available") ||
+                                (lotFilter === "typeA" && lot.typeId === "typeA") ||
+                                (lotFilter === "typeB" && lot.typeId === "typeB") ||
+                                (lotFilter === "corner" && lot.extraLand);
+                              const isSel = selectedLot?.code === lot.code;
+                              return html`
+                                <button
+                                  key=${lot.code}
+                                  type="button"
+                                  className=${`lot-tile ${lot.status} ${lot.extraLand ? "corner" : ""} ${isSel ? "selected" : ""}`}
+                                  style=${{ opacity: matches ? 1 : 0.28 }}
+                                  onClick=${() => handleSelectLot(lot)}
+                                  title=${`${lot.code} (${lot.pt}) • ${lot.lotTag}`}
+                                >
+                                  <strong>${lot.code}</strong>
+                                  <small>${lot.status === "available" ? "Ada" : lot.status === "reserved" ? "Hold" : "Sold"}</small>
+                                </button>
+                              `;
+                            })}
+                          </div>
+                        `
+                      )}
+                    </div>
+                  </div>
+                `;
+              })}
+            </div>
+
+            ${selectedLot
+              ? html`
+                  <div className="lot-detail-box">
+                    <div>
+                      <div style=${{ fontSize: "0.72rem", fontWeight: 800, color: "#296b4d", textTransform: "uppercase" }}>
+                        Unit Pilihan: ${selectedLot.code} • <span className="mono">${selectedLot.pt}</span>
+                      </div>
+                      <strong style=${{ fontSize: "1rem", color: "#0d261b" }}>
+                        ${selectedLot.typeId === "typeA" ? "Semi-D Type A (40' × 70' • 128.0 m²)" : "Semi-D Type B (54'–58' × 51' • 113.7 m²)"}
+                      </strong>
+                      <div style=${{ fontSize: "0.8rem", color: "#4f5c55", marginTop: "2px" }}>
+                        ${selectedLot.lotTag} • Pegangan Kekal (Freehold)
+                      </div>
+                    </div>
+                    <div style=${{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
+                      <button type="button" className="cta-btn" onClick=${() => handleInspectLotIn3D(selectedLot)}>
+                        Lihat Unit dalam 3D →
+                      </button>
+                      <button type="button" className="dl-chip" style=${{ cursor: "pointer" }} onClick=${handleApplyQuoteToForm}>
+                        Kunci Lot &amp; Quote
+                      </button>
+                    </div>
+                  </div>
+                `
+              : null}
+          </div>
+
+          <!-- Right: Malaysian LPPSA / Bank / SJKP Calculator -->
+          <div className="loan-card">
+            <div>
+              <div style=${{ fontSize: "0.72rem", fontWeight: 800, letterSpacing: "0.1em", color: "#dec078", textTransform: "uppercase", marginBottom: "4px" }}>
+                Kalkulator Pembiayaan Malaysia
+              </div>
+              <h3 style=${{ margin: "0 0 10px", fontSize: "1.18rem" }}>Semak Ansuran LPPSA, Bank &amp; Skim SJKP</h3>
+
+              <div className="loan-mode-tabs">
+                ${Object.values(LOAN_PRESETS).map(
+                  (lp) => html`
+                    <button
+                      key=${lp.id}
+                      type="button"
+                      className=${`loan-mode-btn ${loanMode === lp.id ? "active" : ""}`}
+                      onClick=${() => setLoanMode(lp.id)}
+                    >
+                      ${lp.id === "lppsa" ? "LPPSA (4.0%)" : lp.id === "bank90" ? "Bank 90% (4.15%)" : "SJKP 100% (4.25%)"}
+                    </button>
+                  `
+                )}
+              </div>
+              <p style=${{ fontSize: "0.73rem", color: "rgba(255,255,255,0.76)", margin: "7px 0 12px", lineHeight: 1.4 }}>
+                ${loanSummary.preset.note}
+              </p>
+
+              <div className="loan-field-grid">
+                <div className="loan-field">
+                  <label>Harga Rujukan Lot (RM — Boleh Laras)</label>
+                  <input
+                    type="number"
+                    min="200000"
+                    max="900000"
+                    step="5000"
+                    value=${basePrice}
+                    onChange=${(e) => {
+                      setCustomPriceEdited(true);
+                      setBasePrice(Math.max(100000, Number(e.target.value) || 0));
+                    }}
+                  />
+                  <input
+                    type="range"
+                    min="280000"
+                    max="600000"
+                    step="5000"
+                    value=${Math.min(600000, Math.max(280000, basePrice))}
+                    onChange=${(e) => {
+                      setCustomPriceEdited(true);
+                      setBasePrice(Number(e.target.value));
+                    }}
+                  />
+                </div>
+
+                <div className="loan-field">
+                  <label>Gaji Bersih Bulanan Pemohon (RM)</label>
+                  <input
+                    type="number"
+                    min="1800"
+                    max="30000"
+                    step="200"
+                    value=${netSalary}
+                    onChange=${(e) => setNetSalary(Math.max(1000, Number(e.target.value) || 0))}
+                  />
+                  <input
+                    type="range"
+                    min="2500"
+                    max="12000"
+                    step="200"
+                    value=${Math.min(12000, Math.max(2500, netSalary))}
+                    onChange=${(e) => setNetSalary(Number(e.target.value))}
+                  />
+                </div>
+
+                <div className="loan-field">
+                  <label>Tempoh Pinjaman</label>
+                  <select value=${loanYears} onChange=${(e) => setLoanYears(Number(e.target.value))}>
+                    <option value="25">25 Tahun</option>
+                    <option value="30">30 Tahun</option>
+                    <option value="35">35 Tahun (Maksimum)</option>
+                  </select>
+                </div>
+
+                <div className="loan-field">
+                  <label>Pakej ID 5D (${activeSpecTier.label})</label>
+                  <select
+                    value=${activeSpecTier.id}
+                    onChange=${(e) => {
+                      const tier = FITOUT_SPEC_TIERS.find((t) => t.id === e.target.value);
+                      if (tier) handleSelectSpecTier(tier);
+                    }}
+                  >
+                    ${FITOUT_SPEC_TIERS.map(
+                      (t) => html`<option key=${t.id} value=${t.id}>${t.label} — ${t.badge}</option>`
+                    )}
+                    ${activeSpecTier.id === "custom" ? html`<option value="custom">Kustom (${boqSummary.totalFormatted})</option>` : null}
+                  </select>
+                </div>
+              </div>
+
+              <div style=${{ display: "flex", gap: "14px", flexWrap: "wrap", marginTop: "10px", fontSize: "0.74rem", color: "#f3e4bc" }}>
+                <label style=${{ display: "inline-flex", alignItems: "center", gap: "6px", cursor: "pointer" }}>
+                  <input type="checkbox" checked=${bumiDiscount} onChange=${(e) => setBumiDiscount(e.target.checked)} />
+                  Diskaun Lot Bumi (7%)
+                </label>
+                <label style=${{ display: "inline-flex", alignItems: "center", gap: "6px", cursor: "pointer" }}>
+                  <input type="checkbox" checked=${includeIdInLoan} onChange=${(e) => setIncludeIdInLoan(e.target.checked)} />
+                  Gabung Pakej 5D (${boqSummary.totalFormatted}) dalam kiraan
+                </label>
+              </div>
+            </div>
+
+            <div className="loan-result-box">
+              <div style=${{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", gap: "10px", flexWrap: "wrap" }}>
+                <div>
+                  <div style=${{ fontSize: "0.72rem", color: "#f3e4bc" }}>Anggaran Ansuran Bulanan</div>
+                  <div className="loan-monthly-big mono">${formatRM(loanSummary.monthlyCombinedRM)} <small style=${{ fontSize: "0.76rem", fontWeight: 500 }}>/bln</small></div>
+                </div>
+                <div style=${{ textAlign: "right", fontSize: "0.74rem" }}>
+                  <div>Harga Bersih: <strong className="mono">${formatRM(loanSummary.netHousePrice)}</strong></div>
+                  <div>Deposit: <strong className="mono">${formatRM(loanSummary.depositRM)}</strong></div>
+                </div>
+              </div>
+
+              <div className="dsr-bar">
+                <div className=${`dsr-fill ${loanSummary.dsrStatus.cls}`} style=${{ width: `${Math.min(100, loanSummary.dsrPct)}%` }}></div>
+              </div>
+              <div style=${{ display: "flex", justifyContent: "space-between", fontSize: "0.72rem" }}>
+                <span>Nisbah Ansuran / Gaji (DSR): <strong className="mono">${loanSummary.dsrPct}%</strong></span>
+                <span style=${{ fontWeight: 700, color: "#f3e4bc" }}>${loanSummary.dsrStatus.label}</span>
+              </div>
+            </div>
+
+            <div style=${{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "8px" }}>
+              <button type="button" className="cta-btn" style=${{ justifyContent: "center" }} onClick=${handleApplyQuoteToForm}>
+                Hantar Kelayakan ke Borang
+              </button>
+              <a className="boq-action-btn wa" href=${whatsappQuoteHref} target="_blank" rel="noreferrer" style=${{ padding: "9px 12px" }}>
+                WhatsApp Kiraan →
+              </a>
             </div>
           </div>
         </div>

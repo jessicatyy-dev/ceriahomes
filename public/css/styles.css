@@ -1622,3 +1622,306 @@ body {
   height: 100vh !important;
   max-height: none !important;
 }
+
+/* Silver / Gold / Gold+ Spec Tiers in 5D Tab */
+.tier-pills {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 5px;
+  margin-bottom: 10px;
+}
+
+.tier-pill {
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.05);
+  color: rgba(255, 255, 255, 0.85);
+  border-radius: 8px;
+  padding: 6px 4px;
+  cursor: pointer;
+  text-align: center;
+  transition: all 0.15s;
+}
+
+.tier-pill strong {
+  display: block;
+  font-size: 0.74rem;
+}
+
+.tier-pill small {
+  display: block;
+  font-size: 0.58rem;
+  opacity: 0.75;
+}
+
+.tier-pill.active {
+  background: linear-gradient(135deg, var(--gold-400), var(--gold-500));
+  color: var(--emerald-950);
+  border-color: var(--gold-400);
+}
+
+/* 28-Unit Masterplan Availability Map & LPPSA/Bank Calculator */
+.masterplan-band {
+  margin-bottom: 42px;
+}
+
+.masterplan-grid {
+  display: grid;
+  grid-template-columns: 1.2fr 0.95fr;
+  gap: 24px;
+  align-items: stretch;
+}
+
+.lot-filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.lot-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  font-size: 0.74rem;
+  color: var(--ink-700);
+  margin-bottom: 12px;
+}
+
+.lot-legend-dot {
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  border-radius: 3px;
+  margin-right: 5px;
+  vertical-align: middle;
+}
+
+.lot-board {
+  background: #f4f1e8;
+  border: 1px solid #dbd2bf;
+  border-radius: 14px;
+  padding: 14px;
+  display: grid;
+  gap: 10px;
+}
+
+.lot-zone-label {
+  font-size: 0.7rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--emerald-900);
+  margin-bottom: 5px;
+}
+
+.lot-row-flex {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.lot-pair {
+  display: inline-flex;
+  gap: 2px;
+  background: rgba(22, 60, 43, 0.08);
+  padding: 3px;
+  border-radius: 8px;
+  border: 1px solid rgba(22, 60, 43, 0.16);
+}
+
+.lot-tile {
+  border: 1.5px solid transparent;
+  border-radius: 6px;
+  padding: 6px 8px;
+  min-width: 54px;
+  cursor: pointer;
+  text-align: center;
+  font-family: "JetBrains Mono", monospace;
+  transition: transform 0.12s, box-shadow 0.12s;
+}
+
+.lot-tile:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.12);
+}
+
+.lot-tile strong {
+  display: block;
+  font-size: 0.74rem;
+}
+
+.lot-tile small {
+  display: block;
+  font-size: 0.58rem;
+  font-family: "Plus Jakarta Sans", sans-serif;
+  font-weight: 700;
+}
+
+.lot-tile.available {
+  background: #dff3e6;
+  color: #12482c;
+  border-color: #7cc097;
+}
+
+.lot-tile.reserved {
+  background: #fff2cf;
+  color: #7c5206;
+  border-color: #e2b44b;
+}
+
+.lot-tile.sold {
+  background: #e3e6e4;
+  color: #6b746f;
+  border-color: #c2c8c5;
+}
+
+.lot-tile.corner {
+  box-shadow: inset 0 0 0 1.5px #c7a14a;
+}
+
+.lot-tile.selected {
+  outline: 2.5px solid var(--emerald-900);
+  box-shadow: 0 0 0 4px rgba(222, 192, 120, 0.65);
+  z-index: 2;
+}
+
+.road-spine-bar {
+  background: #3d4349;
+  color: #f3e4bc;
+  text-align: center;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  padding: 6px 10px;
+  border-radius: 7px;
+  border-top: 2px dashed rgba(255, 255, 255, 0.35);
+  border-bottom: 2px dashed rgba(255, 255, 255, 0.35);
+}
+
+.lot-detail-box {
+  margin-top: 12px;
+  background: #fff;
+  border: 1px solid var(--cream-200);
+  border-left: 4px solid var(--emerald-700);
+  border-radius: 12px;
+  padding: 13px 15px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.loan-card {
+  background: linear-gradient(155deg, #0d261b, #163c2b);
+  color: #fff;
+  border: 1px solid rgba(222, 192, 120, 0.35);
+  border-radius: var(--radius-md);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.loan-mode-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+
+.loan-mode-btn {
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.06);
+  color: rgba(255, 255, 255, 0.88);
+  border-radius: 9px;
+  padding: 8px 6px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+  text-align: center;
+}
+
+.loan-mode-btn.active {
+  background: linear-gradient(135deg, var(--gold-400), var(--gold-500));
+  color: var(--emerald-950);
+  border-color: var(--gold-400);
+}
+
+.loan-field-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.loan-field label {
+  display: block;
+  font-size: 0.72rem;
+  color: var(--gold-200);
+  margin-bottom: 4px;
+  font-weight: 600;
+}
+
+.loan-field input[type="number"],
+.loan-field select {
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(222, 192, 120, 0.35);
+  background: rgba(0, 0, 0, 0.25);
+  color: #fff;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.85rem;
+}
+
+.loan-field select option {
+  background: #163c2b;
+  color: #fff;
+}
+
+.loan-field input[type="range"] {
+  width: 100%;
+  accent-color: var(--gold-400);
+  margin-top: 4px;
+}
+
+.loan-result-box {
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(222, 192, 120, 0.35);
+  border-radius: 12px;
+  padding: 14px;
+}
+
+.loan-monthly-big {
+  font-size: 1.75rem;
+  font-weight: 800;
+  color: var(--gold-400);
+  line-height: 1.1;
+}
+
+.dsr-bar {
+  height: 8px;
+  background: rgba(255, 255, 255, 0.14);
+  border-radius: 999px;
+  overflow: hidden;
+  margin: 7px 0 5px;
+}
+
+.dsr-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.25s;
+}
+
+.dsr-fill.good { background: #4ade80; }
+.dsr-fill.warn { background: #fbbf24; }
+.dsr-fill.high { background: #f87171; }
+
+@media (max-width: 960px) {
+  .masterplan-grid {
+    grid-template-columns: 1fr;
+  }
+  .loan-field-grid {
+    grid-template-columns: 1fr;
+  }
+}

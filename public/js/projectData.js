@@ -338,6 +338,102 @@ export const FITOUT_PACKAGES_5D = [
   }
 ];
 
+export const FITOUT_SPEC_TIERS = [
+  {
+    id: "asal",
+    label: "Asal",
+    badge: "Standard Pemaju",
+    pkgMap: { flooring: false, kitchenIsland: false, wardrobe: false, furniture: false, curtainsLights: false, gamingStudio: false }
+  },
+  {
+    id: "silver",
+    label: "Silver",
+    badge: "Move-In Asas",
+    pkgMap: { flooring: true, kitchenIsland: false, wardrobe: false, furniture: true, curtainsLights: true, gamingStudio: false }
+  },
+  {
+    id: "gold",
+    label: "Gold",
+    badge: "Show-Unit Penuh",
+    pkgMap: { flooring: true, kitchenIsland: true, wardrobe: true, furniture: true, curtainsLights: true, gamingStudio: false }
+  },
+  {
+    id: "platinum",
+    label: "Gold+",
+    badge: "+Studio Gaming",
+    pkgMap: { flooring: true, kitchenIsland: true, wardrobe: true, furniture: true, curtainsLights: true, gamingStudio: true }
+  }
+];
+
+export const LOAN_PRESETS = {
+  lppsa: {
+    id: "lppsa",
+    label: "LPPSA (Penjawat Awam)",
+    rate: 4.0,
+    ltv: 1.0,
+    defaultYears: 35,
+    note: "Kadar tetap 4.00% • Pembiayaan sehingga 100% harga SPA untuk penjawat awam (UIAM/SASMEC, guru, badan berkanun)."
+  },
+  bank90: {
+    id: "bank90",
+    label: "Bank Komersial (90%)",
+    rate: 4.15,
+    ltv: 0.9,
+    defaultYears: 35,
+    note: "Pinjaman 90% bank tempatan (Maybank, CIMB, Public Bank, RHB) • Deposit 10% diperlukan."
+  },
+  sjkp100: {
+    id: "sjkp100",
+    label: "Skim SJKP / Rumah Pertama (100%)",
+    rate: 4.25,
+    ltv: 1.0,
+    defaultYears: 35,
+    note: "Skim Jaminan Kredit Perumahan (SJKP) sehingga 100% pembiayaan untuk pembeli rumah pertama & belia/pekerja sendiri."
+  }
+};
+
+export const LOAN_DEFAULT_REF_PRICES = {
+  typeA: 380000,
+  typeB: 398000
+};
+
+// Matches real orientation in site-plan.png (SW left -> NE right, Lot PT 156924 – PT 156951)
+export const MASTERPLAN_LOTS = [
+  // Row: Semi-D Type B (6 Units, facing SE across 40' Premix Road)
+  { code: "B-06", unitNo: "06", pt: "PT 156951", typeId: "typeB", row: "typeB", lotTag: "Lot Hujung (5.47m Tepi)", extraLand: true, pairSide: "left", status: "available" },
+  { code: "B-05", unitNo: "05", pt: "PT 156950", typeId: "typeB", row: "typeB", lotTag: "Standard Type B", extraLand: false, pairSide: "right", status: "available" },
+  { code: "B-04", unitNo: "04", pt: "PT 156949", typeId: "typeB", row: "typeB", lotTag: "Standard Type B", extraLand: false, pairSide: "left", status: "reserved" },
+  { code: "B-03", unitNo: "03", pt: "PT 156948", typeId: "typeB", row: "typeB", lotTag: "Standard Type B", extraLand: false, pairSide: "right", status: "available" },
+  { code: "B-02", unitNo: "02", pt: "PT 156947", typeId: "typeB", row: "typeB", lotTag: "Standard Type B", extraLand: false, pairSide: "left", status: "sold" },
+  { code: "B-01", unitNo: "01", pt: "PT 156946", typeId: "typeB", row: "typeB", lotTag: "Lot Hujung Timur", extraLand: true, pairSide: "right", status: "available" },
+
+  // Row: Semi-D Type A NW (10 Units facing Type B across 40' Premix Road)
+  { code: "A-22", unitNo: "22", pt: "PT 156945", typeId: "typeA", row: "typeANW", lotTag: "Lot Hujung (Sisi KL)", extraLand: true, pairSide: "left", status: "available" },
+  { code: "A-21", unitNo: "21", pt: "PT 156944", typeId: "typeA", row: "typeANW", lotTag: "Standard 40'×70'", extraLand: false, pairSide: "right", status: "available" },
+  { code: "A-20", unitNo: "20", pt: "PT 156943", typeId: "typeA", row: "typeANW", lotTag: "Standard 40'×70'", extraLand: false, pairSide: "left", status: "sold" },
+  { code: "A-19", unitNo: "19", pt: "PT 156942", typeId: "typeA", row: "typeANW", lotTag: "Standard 40'×70'", extraLand: false, pairSide: "right", status: "available" },
+  { code: "A-18", unitNo: "18", pt: "PT 156941", typeId: "typeA", row: "typeANW", lotTag: "Standard 40'×70'", extraLand: false, pairSide: "left", status: "available" },
+  { code: "A-17", unitNo: "17", pt: "PT 156940", typeId: "typeA", row: "typeANW", lotTag: "Standard 40'×70'", extraLand: false, pairSide: "right", status: "reserved" },
+  { code: "A-16", unitNo: "16", pt: "PT 156939", typeId: "typeA", row: "typeANW", lotTag: "Standard 40'×70'", extraLand: false, pairSide: "left", status: "available" },
+  { code: "A-15", unitNo: "15", pt: "PT 156938", typeId: "typeA", row: "typeANW", lotTag: "Standard 40'×70'", extraLand: false, pairSide: "right", status: "available" },
+  { code: "A-14", unitNo: "14", pt: "PT 156937", typeId: "typeA", row: "typeANW", lotTag: "Standard 40'×70'", extraLand: false, pairSide: "left", status: "sold" },
+  { code: "A-13", unitNo: "13", pt: "PT 156936", typeId: "typeA", row: "typeANW", lotTag: "Lot Sudut Timur Laut", extraLand: true, pairSide: "right", status: "available" },
+
+  // Row: Semi-D Type A SE (12 Units along outer perimeter road)
+  { code: "A-01", unitNo: "01", pt: "PT 156924", typeId: "typeA", row: "typeASE", lotTag: "Lot Sudut Ekstra Tanah Luas", extraLand: true, pairSide: "left", status: "available" },
+  { code: "A-02", unitNo: "02", pt: "PT 156925", typeId: "typeA", row: "typeASE", lotTag: "Standard 40'×70'", extraLand: false, pairSide: "right", status: "available" },
+  { code: "A-03", unitNo: "03", pt: "PT 156926", typeId: "typeA", row: "typeASE", lotTag: "Standard 40'×70'", extraLand: false, pairSide: "left", status: "sold" },
+  { code: "A-04", unitNo: "04", pt: "PT 156927", typeId: "typeA", row: "typeASE", lotTag: "Standard 40'×70'", extraLand: false, pairSide: "right", status: "sold" },
+  { code: "A-05", unitNo: "05", pt: "PT 156928", typeId: "typeA", row: "typeASE", lotTag: "Standard 40'×70'", extraLand: false, pairSide: "left", status: "available" },
+  { code: "A-06", unitNo: "06", pt: "PT 156929", typeId: "typeA", row: "typeASE", lotTag: "Standard 40'×70'", extraLand: false, pairSide: "right", status: "reserved" },
+  { code: "A-07", unitNo: "07", pt: "PT 156930", typeId: "typeA", row: "typeASE", lotTag: "Standard 40'×70'", extraLand: false, pairSide: "left", status: "available" },
+  { code: "A-08", unitNo: "08", pt: "PT 156931", typeId: "typeA", row: "typeASE", lotTag: "Standard 40'×70'", extraLand: false, pairSide: "right", status: "available" },
+  { code: "A-09", unitNo: "09", pt: "PT 156932", typeId: "typeA", row: "typeASE", lotTag: "Standard 40'×70'", extraLand: false, pairSide: "left", status: "available" },
+  { code: "A-10", unitNo: "10", pt: "PT 156933", typeId: "typeA", row: "typeASE", lotTag: "Standard 40'×70'", extraLand: false, pairSide: "right", status: "reserved" },
+  { code: "A-11", unitNo: "11", pt: "PT 156934", typeId: "typeA", row: "typeASE", lotTag: "Standard 40'×70'", extraLand: false, pairSide: "left", status: "available" },
+  { code: "A-12", unitNo: "12", pt: "PT 156935", typeId: "typeA", row: "typeASE", lotTag: "Lot Sudut Timur", extraLand: true, pairSide: "right", status: "available" }
+];
+
 export const WALK_WAYPOINTS = {
   typeA: [
     { id: "gate", label: "Pagar Depan", pos: [5.05, 1.62, 10.8], yaw: 0, pitch: -0.04 },
