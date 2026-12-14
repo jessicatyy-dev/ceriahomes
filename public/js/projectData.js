@@ -315,6 +315,48 @@ export const ROOM_THEMES = {
     ],
     autoEnableGamingPackage: false
   },
+  luxury: {
+    id: "luxury",
+    label: "Quiet Modern Luxury",
+    badge: "Gaya Matrix / IJM / SP Setia",
+    desc: "Kemasan mewah tenang dengan panel walnut fluted, marmar travertine, champagne taupe & aksen gangsa.",
+    swatches: [
+      { name: "Walnut Fluted", hex: "#4a3222" },
+      { name: "Marmar Travertine", hex: "#ece4d6" },
+      { name: "Champagne Taupe", hex: "#a89885" },
+      { name: "Kelabu Slate", hex: "#595e66" },
+      { name: "Gangsa Champagne", hex: "#c29b61" }
+    ],
+    autoEnableGamingPackage: false
+  },
+  resort: {
+    id: "resort",
+    label: "Urban Resort Sanctuary",
+    badge: "Konsep Sime Darby / Chin Hin",
+    desc: "Suasana biophilic tropika santai dengan batu kapur pasir, jati/rotan hangat, sage botani & terakota.",
+    swatches: [
+      { name: "Kayu Jati Hangat", hex: "#a67549" },
+      { name: "Batu Kapur Pasir", hex: "#eee7da" },
+      { name: "Sage Botani", hex: "#5e7a62" },
+      { name: "Rotan Tenun", hex: "#d4b991" },
+      { name: "Terakota Bumi", hex: "#b86f4c" }
+    ],
+    autoEnableGamingPackage: false
+  },
+  muji: {
+    id: "muji",
+    label: "Muji Warm Functional",
+    badge: "Gaya Scientex & Keluarga",
+    desc: "Minimalis hangat praktikal berteraskan kayu ash cerah, kabinet tersorok kemas & fabrik kapas oat lapang.",
+    swatches: [
+      { name: "Kayu Ash Cerah", hex: "#e2cca8" },
+      { name: "Putih Kapas", hex: "#f7f5f0" },
+      { name: "Kain Oat Linen", hex: "#ded6c8" },
+      { name: "Walnut Lembut", hex: "#9c7a5b" },
+      { name: "Kelabu Pasir", hex: "#b5b1a8" }
+    ],
+    autoEnableGamingPackage: false
+  },
   gaming: {
     id: "gaming",
     label: "Urban & Studio Gaming",

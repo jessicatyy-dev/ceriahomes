@@ -180,7 +180,53 @@ const THEME_PALETTES = {
     bedThrow: 0x7a8a77,
     paintCanvasA: 0xeae1d0,
     paintCanvasB: 0x8a9a86,
+    goldFrame: 0xcfa957,
     rgbColor: 0xffc67c
+  },
+  luxury: {
+    oakFloor: 0xb99c80,
+    oakWood: 0x5c3e2c,
+    darkWalnut: 0x2c1d14,
+    marbleFloor: 0xf0e8da,
+    rugMaterial: 0xd9cfc1,
+    cushionEmerald: 0x4b4642,
+    cushionGold: 0xc29b61,
+    curtainDrape: 0x766c62,
+    bedThrow: 0x5c534c,
+    paintCanvasA: 0xd5c4ab,
+    paintCanvasB: 0x454341,
+    goldFrame: 0xc59b5f,
+    rgbColor: 0xffd28a
+  },
+  resort: {
+    oakFloor: 0xd4b08a,
+    oakWood: 0xa67549,
+    darkWalnut: 0x6b472b,
+    marbleFloor: 0xf4efe4,
+    rugMaterial: 0xe3d6c1,
+    cushionEmerald: 0x5e7a62,
+    cushionGold: 0xb86f4c,
+    curtainDrape: 0xc8bca6,
+    bedThrow: 0x58725b,
+    paintCanvasA: 0xe3cfba,
+    paintCanvasB: 0x627c66,
+    goldFrame: 0xc49c64,
+    rgbColor: 0xffb978
+  },
+  muji: {
+    oakFloor: 0xf0dfc2,
+    oakWood: 0xe2cca8,
+    darkWalnut: 0x9c7a5b,
+    marbleFloor: 0xf8f6f1,
+    rugMaterial: 0xe9e4da,
+    cushionEmerald: 0x8d8980,
+    cushionGold: 0xc29e70,
+    curtainDrape: 0xdad3c7,
+    bedThrow: 0x8f887d,
+    paintCanvasA: 0xede6da,
+    paintCanvasB: 0xb0a798,
+    goldFrame: 0xbca072,
+    rgbColor: 0xffdca8
   },
   gaming: {
     oakFloor: 0xcbb9a6,
@@ -697,6 +743,7 @@ export function buildShowUnitFitout(houseTypeId) {
       mats.bedThrow.color.setHex(p.bedThrow);
       mats.paintCanvasA.color.setHex(p.paintCanvasA);
       mats.paintCanvasB.color.setHex(p.paintCanvasB);
+      mats.goldFrame.color.setHex(p.goldFrame ?? 0xcfa957);
       mats.rgbCyan.color.setHex(p.rgbColor);
       mats.rgbCyan.emissive.setHex(p.rgbColor);
       syncStudioGroupVisibility();

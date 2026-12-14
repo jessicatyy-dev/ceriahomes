@@ -1259,16 +1259,16 @@ body {
 /* Interactive Themes, 5D BoQ Configurator, Walk Mode Thumbstick & Aerial 360 Hotspots */
 .theme-cards-grid {
   display: grid;
-  gap: 8px;
-  margin-bottom: 14px;
+  gap: 6px;
+  margin-bottom: 12px;
 }
 
 .theme-card {
   text-align: left;
   background: rgba(255, 255, 255, 0.05);
   border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 11px;
-  padding: 10px 11px;
+  border-radius: 10px;
+  padding: 8px 10px;
   color: #fff;
   cursor: pointer;
   transition: border-color 0.16s, background 0.16s;
