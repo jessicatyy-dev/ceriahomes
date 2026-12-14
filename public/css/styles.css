@@ -1,5 +1,6 @@
 :root {
   --emerald-950: #0d261b;
+  --emerald-950-rgb: 13, 38, 27;
   --emerald-900: #163c2b;
   --emerald-800: #1f513a;
   --emerald-700: #296b4d;
@@ -13,7 +14,7 @@
   --ink-700: #3d4843;
   --ink-500: #66736c;
   --slate-850: #1d2227;
-  --glass-bg: rgba(16, 39, 28, 0.84);
+  --glass-bg: rgba(var(--emerald-950-rgb), 0.86);
   --glass-border: rgba(222, 192, 120, 0.25);
   --radius-sm: 8px;
   --radius-md: 14px;
@@ -77,7 +78,7 @@ body {
   position: sticky;
   top: 0;
   z-index: 50;
-  background: rgba(13, 38, 27, 0.96);
+  background: rgba(var(--emerald-950-rgb), 0.96);
   backdrop-filter: blur(12px);
   border-bottom: 1px solid rgba(222, 192, 120, 0.22);
   color: #fff;
@@ -1813,7 +1814,7 @@ body {
 }
 
 .loan-card {
-  background: linear-gradient(155deg, #0d261b, #163c2b);
+  background: linear-gradient(155deg, var(--emerald-950), var(--emerald-900));
   color: #fff;
   border: 1px solid rgba(222, 192, 120, 0.35);
   border-radius: var(--radius-md);
@@ -1924,4 +1925,143 @@ body {
   .loan-field-grid {
     grid-template-columns: 1fr;
   }
+}
+
+/* Sales Gallery ?kiosk=1 Fullscreen Mode */
+.kiosk-mode .content-band,
+.kiosk-mode .footer-band {
+  display: none !important;
+}
+
+.kiosk-mode .viewer-shell {
+  max-width: 100%;
+  min-height: calc(100vh - 66px);
+}
+
+.kiosk-mode .viewport-container {
+  height: calc(100vh - 66px);
+  min-height: 620px;
+}
+
+.kiosk-mode .hud-btn,
+.kiosk-mode .type-pill,
+.kiosk-mode .inspector-tab {
+  min-height: 40px;
+  font-size: 0.8rem;
+}
+
+.kiosk-banner-pill {
+  position: absolute;
+  bottom: 70px;
+  left: 16px;
+  z-index: 26;
+  background: rgba(var(--emerald-950-rgb), 0.9);
+  border: 1px solid var(--gold-400);
+  color: var(--gold-200);
+  padding: 8px 13px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  box-shadow: var(--shadow-lg);
+}
+
+.nav-kiosk-btn {
+  border: 1px solid rgba(222, 192, 120, 0.45);
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--gold-200);
+  padding: 6px 11px;
+  border-radius: var(--radius-sm);
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.nav-kiosk-btn.active,
+.nav-kiosk-btn:hover {
+  background: var(--gold-400);
+  color: var(--emerald-950);
+  border-color: var(--gold-400);
+}
+
+/* QR Mobile Handoff Modal */
+.qr-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(8, 18, 14, 0.78);
+  backdrop-filter: blur(8px);
+  z-index: 120;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.qr-modal-card {
+  background: #fff;
+  color: var(--ink-900);
+  border: 2px solid var(--gold-500);
+  border-radius: var(--radius-lg);
+  padding: 24px;
+  width: 380px;
+  max-width: 100%;
+  text-align: center;
+  box-shadow: 0 28px 70px rgba(0, 0, 0, 0.45);
+}
+
+.qr-svg-wrap {
+  display: inline-flex;
+  padding: 12px;
+  background: #fff;
+  border: 1px solid var(--cream-200);
+  border-radius: 12px;
+  margin: 12px 0;
+}
+
+.qr-svg-wrap svg {
+  width: 180px;
+  height: 180px;
+  display: block;
+}
+
+/* Reel Recorder UI */
+.reel-rec-card {
+  margin-top: 14px;
+  padding: 12px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(222, 192, 120, 0.34);
+}
+
+.reel-rec-card h4 {
+  margin: 0 0 5px;
+  font-size: 0.8rem;
+  color: var(--gold-400);
+}
+
+.reel-rec-btns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.reel-recording-pill {
+  position: absolute;
+  top: 72px;
+  right: 16px;
+  z-index: 30;
+  background: rgba(153, 27, 27, 0.94);
+  color: #fff;
+  border: 1.5px solid #fca5a5;
+  border-radius: 999px;
+  padding: 7px 14px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
 }

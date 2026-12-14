@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import htm from "htm";
 import {
+  BRAND_CONFIG,
   PROJECT_INFO,
   HOUSE_TYPES,
   ROOM_THEMES,
@@ -14,6 +15,56 @@ import {
   AERIAL_360_DATA
 } from "./projectData.js";
 import { HouseViewer3D } from "./viewer3d.js";
+import { qrSvgMarkup } from "./qrSvg.js";
+import { recordWalkthroughReel } from "./reelRecorder.js";
+
+const ACTIVE_BRAND = BRAND_CONFIG || {};
+const FEATURE_FLAGS = {
+  enable5DConfig: true,
+  enableThemes: true,
+  enableWalkMode: true,
+  enableAerial360: true,
+  enableNightMode: true,
+  enableMeasureTool: true,
+  enableMasterplan: true,
+  enableLoanCalculator: true,
+  enableKioskMode: true,
+  enableReelRecorder: true,
+  enableCadDownloads: true,
+  enableBrochureDownload: true,
+  enableFlyerDownload: true,
+  ...(ACTIVE_BRAND.features || {})
+};
+
+function hexToRgbTriplet(hex, fallback = "13, 38, 27") {
+  const m = String(hex || "").trim().match(/^#?([0-9a-f]{6})$/i);
+  if (!m) return fallback;
+  const n = parseInt(m[1], 16);
+  return `${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}`;
+}
+
+function applyBrandThemeVars(themeColors) {
+  if (!themeColors || typeof document === "undefined") return;
+  const root = document.documentElement.style;
+  const map = {
+    "--emerald-950": themeColors.primary950,
+    "--emerald-900": themeColors.primary900,
+    "--emerald-800": themeColors.primary800,
+    "--emerald-700": themeColors.primary700,
+    "--gold-500": themeColors.accent500,
+    "--gold-400": themeColors.accent400,
+    "--gold-200": themeColors.accent200,
+    "--cream-50": themeColors.surface50,
+    "--cream-100": themeColors.surface100,
+    "--cream-200": themeColors.surface200
+  };
+  for (const [k, v] of Object.entries(map)) {
+    if (v) root.setProperty(k, v);
+  }
+  if (themeColors.primary950) {
+    root.setProperty("--emerald-950-rgb", hexToRgbTriplet(themeColors.primary950));
+  }
+}
 
 const html = htm.bind(React.createElement);
 
@@ -51,9 +102,10 @@ function getInitialParams() {
   const t = sp.get("type") === "typeB" ? "typeB" : "typeA";
   const v = sp.get("view") || "hero";
   const th = ROOM_THEMES[sp.get("theme")] ? sp.get("theme") : "tropika";
-  const light = ["pagi", "siang", "senja"].includes(sp.get("light")) ? sp.get("light") : "pagi";
+  const light = ["pagi", "siang", "senja", "malam"].includes(sp.get("light")) ? sp.get("light") : "pagi";
   const hud = sp.get("hud") !== "0";
-  return { t, v, th, light, hud };
+  const kiosk = sp.get("kiosk") === "1";
+  return { t, v, th, light, hud, kiosk };
 }
 
 function formatRM(num) {
@@ -169,8 +221,16 @@ function App() {
   const [selectedAerialSpot, setSelectedAerialSpot] = useState(AERIAL_360_DATA.hotspots[0]);
   const [aerialCustomLoaded, setAerialCustomLoaded] = useState(false);
 
-  // Masterplan 28-lot selector + Malaysian LPPSA / Bank / SJKP loan calculator states
-  const [selectedLot, setSelectedLot] = useState(() => MASTERPLAN_LOTS.find((l) => l.code === "A-01") || MASTERPLAN_LOTS[0]);
+  // Kiosk Sales Gallery Mode, QR Mobile Handoff & 16:9 / 9:16 Reel Recorder states
+  const [kioskMode, setKioskMode] = useState(init.current.kiosk && FEATURE_FLAGS.enableKioskMode);
+  const [showQrModal, setShowQrModal] = useState(false);
+  const [reelRecording, setReelRecording] = useState(null);
+
+  // Masterplan lot selector + financing calculator states
+  const defaultLotCode = ACTIVE_BRAND.loanUi?.defaultLotCode || "A-01";
+  const [selectedLot, setSelectedLot] = useState(
+    () => MASTERPLAN_LOTS.find((l) => l.code === defaultLotCode) || MASTERPLAN_LOTS[0]
+  );
   const [lotExplicitlyChosen, setLotExplicitlyChosen] = useState(false);
   const [lotFilter, setLotFilter] = useState("all");
   const [loanMode, setLoanMode] = useState("lppsa");
@@ -179,7 +239,7 @@ function App() {
   const [bumiDiscount, setBumiDiscount] = useState(false);
   const [includeIdInLoan, setIncludeIdInLoan] = useState(false);
   const [loanYears, setLoanYears] = useState(35);
-  const [netSalary, setNetSalary] = useState(4800);
+  const [netSalary, setNetSalary] = useState(ACTIVE_BRAND.loanUi?.defaultNetSalary || 4800);
 
   const pendingCamRef = useRef(null);
   const [layers, setLayers] = useState(() =>
@@ -248,6 +308,36 @@ function App() {
   const activeTheme = ROOM_THEMES[themeId] || ROOM_THEMES.tropika;
 
   useEffect(() => {
+    applyBrandThemeVars(ACTIVE_BRAND.themeColors);
+    if (PROJECT_INFO?.title) {
+      document.title = `${PROJECT_INFO.title} — ${ACTIVE_BRAND.brandBadge || PROJECT_INFO.developer}`;
+    }
+  }, []);
+
+  // Kiosk gallery attract loop: engage smooth orbit after 20s idle when untouched
+  useEffect(() => {
+    if (!kioskMode) return undefined;
+    let idleTimer = null;
+    const resetIdle = () => {
+      clearTimeout(idleTimer);
+      idleTimer = setTimeout(() => {
+        if (!walkMode && !aerialMode && !reelRecording && viewerRef.current) {
+          setAutoRotate(true);
+          viewerRef.current.setAutoRotate(true);
+        }
+      }, 20000);
+    };
+    resetIdle();
+    window.addEventListener("pointerdown", resetIdle, { passive: true });
+    window.addEventListener("keydown", resetIdle);
+    return () => {
+      clearTimeout(idleTimer);
+      window.removeEventListener("pointerdown", resetIdle);
+      window.removeEventListener("keydown", resetIdle);
+    };
+  }, [kioskMode, walkMode, aerialMode, reelRecording]);
+
+  useEffect(() => {
     if (!viewportRef.current) return;
     const viewer = new HouseViewer3D(viewportRef.current, {
       aerialHotspots: AERIAL_360_DATA.hotspots,
@@ -290,6 +380,7 @@ function App() {
       }
     });
     viewerRef.current = viewer;
+    window.__CERIA_VIEWER = viewer;
 
     if (init.current.v === "aerial") {
       viewer.setAerialMode(true);
@@ -356,6 +447,9 @@ function App() {
 
   useEffect(() => {
     viewerRef.current?.setLighting(lighting);
+    if (lighting === "malam" || lighting === "senja") {
+      setWarmLights(true);
+    }
   }, [lighting]);
 
   useEffect(() => {
@@ -592,10 +686,30 @@ function App() {
   const handleSnapshot = () => {
     if (!viewerRef.current) return;
     const url = viewerRef.current.captureScreenshotDataUrl();
+    const slug = (ACTIVE_BRAND.siteSlug || "showroom").toUpperCase();
     const a = document.createElement("a");
     a.href = url;
-    a.download = aerialMode ? "KPH3_Aerial360_View.png" : `KPH3_${house.id}_${themeId}_3D.png`;
+    a.download = aerialMode ? `${slug}_Aerial360_View.png` : `${slug}_${house.id}_${themeId}_${lighting}_3D.png`;
     a.click();
+  };
+
+  const handleRecordReel = async (aspect) => {
+    if (reelRecording || !viewerRef.current) return;
+    setReelRecording({ aspect, progress: 0 });
+    try {
+      await recordWalkthroughReel({
+        viewer: viewerRef.current,
+        house,
+        brandConfig: ACTIVE_BRAND,
+        projectInfo: PROJECT_INFO,
+        aspect,
+        onProgress: (p) => setReelRecording({ aspect, progress: p }),
+        onRoofSync: (open) => handleRoofToggle(open),
+        onLightingSync: (lt) => setLighting(lt)
+      });
+    } finally {
+      setReelRecording(null);
+    }
   };
 
   const buildQuoteText = () => {
@@ -627,7 +741,10 @@ function App() {
     document.getElementById("contact")?.scrollIntoView({ behavior: "smooth" });
   };
 
-  const whatsappQuoteHref = `https://wa.me/601111338185?text=${encodeURIComponent(buildQuoteText())}`;
+  const waPhone = ACTIVE_BRAND.whatsappPhone || "601111338185";
+  const whatsappQuoteHref = `https://wa.me/${waPhone}?text=${encodeURIComponent(buildQuoteText())}`;
+  const qrTargetUrl = `${(ACTIVE_BRAND.publicUrl || window.location.origin).replace(/\/$/, "")}/?type=${selectedType}&theme=${themeId}&light=${lighting}`;
+  const qrSvgHtml = useMemo(() => (showQrModal ? qrSvgMarkup(qrTargetUrl, { size: 180 }) : ""), [showQrModal, qrTargetUrl]);
 
   const handleInquirySubmit = async (e) => {
     e.preventDefault();
@@ -672,34 +789,60 @@ function App() {
   };
 
   return html`
-    <div className=${!init.current.hud ? "hud-hidden" : ""}>
+    <div className=${`${!init.current.hud ? "hud-hidden" : ""} ${kioskMode ? "kiosk-mode" : ""}`.trim()}>
       <!-- Top Navigation Bar -->
       <header className="topbar">
         <div className="topbar-inner">
           <div className="brand-group">
-            <div className="brand-badge">CERIA HOMES</div>
+            <div className="brand-badge">${ACTIVE_BRAND.brandBadge || "CERIA HOMES"}</div>
             <div className="brand-titles">
               <h1>${PROJECT_INFO.title}</h1>
-              <span>${PROJECT_INFO.subtitle} • Kuantan, Pahang</span>
+              <span>${PROJECT_INFO.subtitle}${ACTIVE_BRAND.navSubtitleSuffix ? ` • ${ACTIVE_BRAND.navSubtitleSuffix}` : ""}</span>
             </div>
           </div>
 
           <nav className="nav-links">
-            <a className="nav-link" href="#viewer3d" onClick=${() => handleAerialToggle(false)}>Paparan 3D</a>
-            <a
-              className="nav-link"
-              href="#viewer3d"
-              onClick=${() => {
-                handleAerialToggle(true);
-              }}
-            >
-              360° Udara
-            </a>
-            <a className="nav-link" href="#masterplan">28 Unit & Pinjaman</a>
-            <a className="nav-link" href="#gallery3d">Galeri Render</a>
-            <a className="nav-link" href="#floorplans">Pelan & Brosur</a>
-            <a className="nav-link" href="#specs">Spesifikasi</a>
-            <a className="cta-btn" href="#contact">Hubungi Kami</a>
+            ${!kioskMode
+              ? html`<${React.Fragment}>
+                  <a className="nav-link" href="#viewer3d" onClick=${() => handleAerialToggle(false)}>Paparan 3D</a>
+                  ${FEATURE_FLAGS.enableAerial360
+                    ? html`<a
+                        className="nav-link"
+                        href="#viewer3d"
+                        onClick=${() => {
+                          handleAerialToggle(true);
+                        }}
+                      >
+                        360° Udara
+                      </a>`
+                    : null}
+                  ${FEATURE_FLAGS.enableMasterplan
+                    ? html`<a className="nav-link" href="#masterplan">${MASTERPLAN_LOTS.length} Unit & Pinjaman</a>`
+                    : null}
+                  <a className="nav-link" href="#gallery3d">Galeri Render</a>
+                  <a className="nav-link" href="#floorplans">Pelan & Brosur</a>
+                  <a className="nav-link" href="#specs">Spesifikasi</a>
+                  <a className="cta-btn" href="#contact">Hubungi Kami</a>
+                <//>`
+              : null}
+            ${FEATURE_FLAGS.enableKioskMode
+              ? html`<${React.Fragment}>
+                  <button
+                    type="button"
+                    className="nav-kiosk-btn"
+                    onClick=${() => setShowQrModal(true)}
+                  >
+                    Imbas QR 📱
+                  </button>
+                  <button
+                    type="button"
+                    className=${`nav-kiosk-btn ${kioskMode ? "active" : ""}`}
+                    onClick=${() => setKioskMode((k) => !k)}
+                  >
+                    ${kioskMode ? "Tutup Mod Kiosk" : "Mod Kiosk"}
+                  </button>
+                <//>`
+              : null}
           </nav>
         </div>
       </header>
@@ -800,20 +943,24 @@ function App() {
                   >
                     Unit Asal
                   </button>
-                  <button
-                    className=${`hud-btn ${walkMode ? "active" : ""}`}
-                    onClick=${() => handleWalkToggle()}
-                    title="Masuk mod berjalan aras mata manusia (WASD / Anak Panah / Joystick Mobile)"
-                  >
-                    ${walkMode ? "Keluar Walk" : "Jalan Kaki (FPS)"}
-                  </button>
-                  <button
-                    className=${`hud-btn ${aerialMode ? "active" : ""}`}
-                    onClick=${() => handleAerialToggle()}
-                    title="Teroka panorama udara 360° tapak Lot 1185 & kemudahan sekitar"
-                  >
-                    360° Udara
-                  </button>
+                  ${FEATURE_FLAGS.enableWalkMode
+                    ? html`<button
+                        className=${`hud-btn ${walkMode ? "active" : ""}`}
+                        onClick=${() => handleWalkToggle()}
+                        title="Masuk mod berjalan aras mata manusia (WASD / Anak Panah / Joystick Mobile)"
+                      >
+                        ${walkMode ? "Keluar Walk" : "Jalan Kaki (FPS)"}
+                      </button>`
+                    : null}
+                  ${FEATURE_FLAGS.enableAerial360
+                    ? html`<button
+                        className=${`hud-btn ${aerialMode ? "active" : ""}`}
+                        onClick=${() => handleAerialToggle()}
+                        title="Teroka panorama udara 360° tapak & kemudahan sekitar"
+                      >
+                        360° Udara
+                      </button>`
+                    : null}
                   <button
                     className=${`hud-btn ${tourStep ? "active" : ""}`}
                     onClick=${handleTourToggle}
@@ -844,12 +991,14 @@ function App() {
                       >
                         Lampu
                       </button>
-                      <button
-                        className=${`hud-btn danger ${measureMode ? "active" : ""}`}
-                        onClick=${handleMeasureToggle}
-                      >
-                        Ukur 3D
-                      </button>
+                      ${FEATURE_FLAGS.enableMeasureTool
+                        ? html`<button
+                            className=${`hud-btn danger ${measureMode ? "active" : ""}`}
+                            onClick=${handleMeasureToggle}
+                          >
+                            Ukur 3D
+                          </button>`
+                        : null}
                     </div>`
                   : null}
               </div>
@@ -860,7 +1009,8 @@ function App() {
                       ${[
                         { k: "pagi", label: "Pagi" },
                         { k: "siang", label: "Siang" },
-                        { k: "senja", label: "Senja" }
+                        { k: "senja", label: "Senja" },
+                        ...(FEATURE_FLAGS.enableNightMode ? [{ k: "malam", label: "Malam" }] : [])
                       ].map(
                         (l) => html`
                           <button
@@ -876,7 +1026,7 @@ function App() {
                   : null}
 
                 <div className="glass-bar">
-                  ${!aerialMode
+                  ${!aerialMode && (FEATURE_FLAGS.enable5DConfig || FEATURE_FLAGS.enableThemes)
                     ? html`<button
                         className=${`hud-btn ${sidebarTab === "config5d" ? "active" : ""}`}
                         onClick=${() => setSidebarTab("config5d")}
@@ -1000,6 +1150,21 @@ function App() {
                 `
               : null}
 
+            ${reelRecording
+              ? html`<div className="reel-recording-pill mono">
+                  <span>● Merakam Video ${reelRecording.aspect}… ${reelRecording.progress}%</span>
+                </div>`
+              : null}
+
+            ${kioskMode && !walkMode && !aerialMode
+              ? html`<div className="kiosk-banner-pill">
+                  <span>🖥️ Galeri Jualan Interaktif • Sentuh untuk putar / zum</span>
+                  <button type="button" className="walk-wp-btn" onClick=${() => setShowQrModal(true)}>
+                    Bawa Pulang di Telefon (QR) →
+                  </button>
+                </div>`
+              : null}
+
             <!-- Bottom Camera Dock -->
             <div className="hud-bottom-bar">
               <div className="camera-dock">
@@ -1062,12 +1227,14 @@ function App() {
               >
                 Bilik & Saiz
               </button>
-              <button
-                className=${`inspector-tab ${sidebarTab === "config5d" ? "active" : ""}`}
-                onClick=${() => setSidebarTab("config5d")}
-              >
-                Tema & 5D
-              </button>
+              ${FEATURE_FLAGS.enable5DConfig || FEATURE_FLAGS.enableThemes
+                ? html`<button
+                    className=${`inspector-tab ${sidebarTab === "config5d" ? "active" : ""}`}
+                    onClick=${() => setSidebarTab("config5d")}
+                  >
+                    Tema & 5D
+                  </button>`
+                : null}
               <button
                 className=${`inspector-tab ${sidebarTab === "layers" ? "active" : ""}`}
                 onClick=${() => setSidebarTab("layers")}
@@ -1312,6 +1479,35 @@ function App() {
                           `
                         )}
                       </div>
+
+                      ${FEATURE_FLAGS.enableReelRecorder
+                        ? html`
+                            <div className="reel-rec-card">
+                              <h4>Perekod Video &amp; Reel Sosmed (${house.label})</h4>
+                              <p style=${{ fontSize: "0.71rem", color: "rgba(255,255,255,0.78)", margin: 0, lineHeight: 1.4 }}>
+                                Rakam klip lawatan automatik siap tajuk projek &amp; pencahayaan siang-malam untuk WhatsApp, TikTok &amp; Reels.
+                              </p>
+                              <div className="reel-rec-btns">
+                                <button
+                                  type="button"
+                                  className="boq-action-btn primary"
+                                  disabled=${!!reelRecording}
+                                  onClick=${() => handleRecordReel("16:9")}
+                                >
+                                  ${reelRecording?.aspect === "16:9" ? `Merakam ${reelRecording.progress}%` : "🎬 Walkthrough 16:9"}
+                                </button>
+                                <button
+                                  type="button"
+                                  className="boq-action-btn wa"
+                                  disabled=${!!reelRecording}
+                                  onClick=${() => handleRecordReel("9:16")}
+                                >
+                                  ${reelRecording?.aspect === "9:16" ? `Merakam ${reelRecording.progress}%` : "📱 Social Reel 9:16"}
+                                </button>
+                              </div>
+                            </div>
+                          `
+                        : null}
                     </div>
                   `
                 : null}
@@ -1494,10 +1690,22 @@ function App() {
               </div>
 
               <div className="download-chips">
-                <a className="dl-chip" href="/assets/KPH3_Interior_ShowUnit_Brochure.pdf" target="_blank">Brosur Show-Unit ID & 5D (.PDF)</a>
-                <a className="dl-chip" href=${house.glbUrl} download>Model 3D (.GLB)</a>
-                <a className="dl-chip" href=${house.cadDxfPlan} download>Pelan CAD (.DXF)</a>
-                <a className="dl-chip" href=${house.cadDxfElev} download>Elevasi CAD (.DXF)</a>
+                ${FEATURE_FLAGS.enableBrochureDownload
+                  ? html`<a className="dl-chip" href=${ACTIVE_BRAND.brochurePdfUrl || "/assets/KPH3_Interior_ShowUnit_Brochure.pdf"} target="_blank">Brosur Show-Unit ID & 5D (.PDF)</a>`
+                  : null}
+                ${FEATURE_FLAGS.enableFlyerDownload && ACTIVE_BRAND.flyerPdfUrl
+                  ? html`<a className="dl-chip" href=${ACTIVE_BRAND.flyerPdfUrl} target="_blank">Risalah Pelancaran (.PDF)</a>`
+                  : null}
+                ${ACTIVE_BRAND.floorplanPdfUrl
+                  ? html`<a className="dl-chip" href=${ACTIVE_BRAND.floorplanPdfUrl} target="_blank">Pelan Warna 2D (.PDF)</a>`
+                  : null}
+                ${FEATURE_FLAGS.enableCadDownloads
+                  ? html`<${React.Fragment}>
+                      <a className="dl-chip" href=${house.glbUrl} download>Model 3D (.GLB)</a>
+                      <a className="dl-chip" href=${house.cadDxfPlan} download>Pelan CAD (.DXF)</a>
+                      <a className="dl-chip" href=${house.cadDxfElev} download>Elevasi CAD (.DXF)</a>
+                    <//>`
+                  : null}
               </div>
             </div>
 
@@ -1549,19 +1757,20 @@ function App() {
         </div>
       </section>
 
-      <!-- Section 2B: Interactive 28-Unit Masterplan Availability & Malaysian LPPSA/Bank Loan Calculator -->
-      <section id="masterplan" className="content-band" style=${{ paddingTop: "10px", paddingBottom: "18px" }}>
+      <!-- Section 2B: Interactive Masterplan Availability & Financing Calculator -->
+      ${FEATURE_FLAGS.enableMasterplan
+        ? html`<section id="masterplan" className="content-band" style=${{ paddingTop: "10px", paddingBottom: "18px" }}>
         <div className="section-header">
           <div>
-            <div className="eyebrow">Peta Interaktif 28 Unit &amp; Semakan Kelayakan Pembiayaan</div>
-            <h2 className="section-title">Pilih Plot Lot (PT 156924–PT 156951) &amp; Kira Ansuran LPPSA / Bank</h2>
+            <div className="eyebrow">${ACTIVE_BRAND.masterplanTitle || "Peta Interaktif Unit & Semakan Pembiayaan"}</div>
+            <h2 className="section-title">${ACTIVE_BRAND.masterplanSubtitle || "Pilih Plot Lot & Kira Ansuran Pembiayaan"}</h2>
           </div>
           <div style=${{ fontSize: "0.82rem", color: "#66736c" }}>
-            Status unit di bawah ialah simulasi demo — klik mana-mana plot untuk terus lihat model 3D unit tersebut
+            ${ACTIVE_BRAND.masterplanNote || "Klik mana-mana plot untuk terus lihat model 3D unit tersebut"}
           </div>
         </div>
 
-        <div className="masterplan-grid">
+        <div className="masterplan-grid" style=${FEATURE_FLAGS.enableLoanCalculator ? undefined : { gridTemplateColumns: "1fr" }}>
           <!-- Left: Real-Orientation 28-Lot Availability Board -->
           <div className="surface-card">
             <div className="lot-filter-bar">
@@ -1593,16 +1802,16 @@ function App() {
             </div>
 
             <div className="lot-board">
-              ${[
-                { key: "typeB", title: "Zon Semi-D Type B • 54'–58' × 51' (6 Unit • Hadap Tenggara)" },
+              ${(ACTIVE_BRAND.masterplanZones || [
+                { key: "typeB", title: "Zon Type B" },
                 { key: "road", title: "road" },
-                { key: "typeANW", title: "Zon Semi-D Type A (Baris Barat Laut • 40' × 70' • 10 Unit)" },
-                { key: "typeASE", title: "Zon Semi-D Type A (Baris Tenggara • 40' × 70' • 12 Unit)" }
-              ].map((band) => {
+                { key: "typeANW", title: "Zon Type A (Baris 1)" },
+                { key: "typeASE", title: "Zon Type A (Baris 2)" }
+              ]).map((band) => {
                 if (band.key === "road") {
                   return html`
                     <div key="road" className="road-spine-bar mono">
-                      JALAN PREMIX DALAMAN 40' (12.192m) • PARIT OSD 600mm • 4 PILI BOMBA
+                      ${ACTIVE_BRAND.masterplanRoadLabel || "JALAN PREMIX DALAMAN 40' (12.192m)"}
                     </div>
                   `;
                 }
@@ -1673,7 +1882,7 @@ function App() {
           </div>
 
           <!-- Right: Malaysian LPPSA / Bank / SJKP Calculator -->
-          <div className="loan-card">
+          ${FEATURE_FLAGS.enableLoanCalculator ? html`<div className="loan-card">
             <div>
               <div style=${{ fontSize: "0.72rem", fontWeight: 800, letterSpacing: "0.1em", color: "#dec078", textTransform: "uppercase", marginBottom: "4px" }}>
                 Kalkulator Pembiayaan Malaysia
@@ -1812,9 +2021,9 @@ function App() {
                 WhatsApp Kiraan →
               </a>
             </div>
-          </div>
+          </div>` : null}
         </div>
-      </section>
+      </section>` : null}
 
       <!-- Section 3: Site Plan, Location & Specifications -->
       <section id="siteplan" className="content-band" style=${{ paddingTop: "10px" }}>
@@ -2033,6 +2242,32 @@ function App() {
           </form>
         </div>
       </footer>
+
+      ${showQrModal
+        ? html`
+            <div className="qr-modal-backdrop" onClick=${() => setShowQrModal(false)}>
+              <div className="qr-modal-card" onClick=${(e) => e.stopPropagation()}>
+                <div className="eyebrow" style=${{ marginBottom: "4px" }}>Bawa Pulang Paparan 3D</div>
+                <h3 style=${{ margin: "0 0 6px", color: "var(--emerald-900)" }}>${PROJECT_INFO.title}</h3>
+                <p style=${{ margin: 0, fontSize: "0.8rem", color: "#55635c" }}>
+                  Imbas kod QR ini untuk membuka konfigurasi <strong>${house.label} • ${activeTheme.label}</strong> terus di telefon pintar anda:
+                </p>
+                <div className="qr-svg-wrap" dangerouslySetInnerHTML=${{ __html: qrSvgHtml }}></div>
+                <div className="mono" style=${{ fontSize: "0.68rem", color: "#4f5c55", wordBreak: "break-all", marginBottom: "14px" }}>
+                  ${qrTargetUrl}
+                </div>
+                <div style=${{ display: "flex", gap: "8px", justifyContent: "center" }}>
+                  <a className="boq-action-btn wa" href=${whatsappQuoteHref} target="_blank" rel="noreferrer">
+                    WhatsApp Sebut Harga →
+                  </a>
+                  <button type="button" className="dl-chip" style=${{ cursor: "pointer" }} onClick=${() => setShowQrModal(false)}>
+                    Tutup
+                  </button>
+                </div>
+              </div>
+            </div>
+          `
+        : null}
     </div>
   `;
 }

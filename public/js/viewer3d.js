@@ -10,40 +10,67 @@ const LIGHTING_PRESETS = {
     skyTop: 0x7cb6de,
     skyBottom: 0xeff4f0,
     fog: 0xe6efe9,
+    groundColor: 0xd9dfd8,
     sunColor: 0xfff3dc,
     sunIntensity: 2.35,
     sunPos: [26, 20, 24],
     hemiSky: 0xdff2ff,
     hemiGround: 0x5c6e46,
     hemiIntensity: 0.85,
+    envIntensity: 1.0,
     exposure: 1.05,
-    interiorGlow: 0.22
+    interiorGlow: 0.22,
+    exteriorGlow: 0.0
   },
   siang: {
     skyTop: 0x9bd0f5,
     skyBottom: 0xf4f6f4,
     fog: 0xeef3f0,
+    groundColor: 0xdde3dc,
     sunColor: 0xffffff,
     sunIntensity: 2.6,
     sunPos: [14, 34, 18],
     hemiSky: 0xeaf6ff,
     hemiGround: 0x6a7852,
     hemiIntensity: 1.0,
+    envIntensity: 1.08,
     exposure: 1.08,
-    interiorGlow: 0.05
+    interiorGlow: 0.05,
+    exteriorGlow: 0.0
   },
   senja: {
     skyTop: 0x1b2738,
     skyBottom: 0xd8875b,
     fog: 0x3a323b,
+    groundColor: 0x9ca198,
     sunColor: 0xff9a5a,
     sunIntensity: 1.75,
     sunPos: [-28, 8.5, 16],
     hemiSky: 0x6f7da3,
     hemiGround: 0x262928,
     hemiIntensity: 0.55,
+    envIntensity: 0.62,
     exposure: 0.98,
-    interiorGlow: 2.6
+    interiorGlow: 2.8,
+    exteriorGlow: 2.2,
+    isNight: false
+  },
+  malam: {
+    skyTop: 0x060b1c,
+    skyBottom: 0x1b2d4f,
+    fog: 0x0c1529,
+    groundColor: 0x252d36,
+    sunColor: 0x8fb2eb,
+    sunIntensity: 0.42,
+    sunPos: [-22, 26, -16],
+    hemiSky: 0x2f436e,
+    hemiGround: 0x0c1218,
+    hemiIntensity: 0.32,
+    envIntensity: 0.2,
+    exposure: 1.08,
+    interiorGlow: 7.5,
+    exteriorGlow: 8.8,
+    isNight: true
   }
 };
 
@@ -233,8 +260,32 @@ export class HouseViewer3D {
     this.scene.add(new THREE.Mesh(skyGeo, skyMat));
     this.scene.fog = new THREE.FogExp2(0xe6efe9, 0.0055);
 
-    const gMat = new THREE.MeshStandardMaterial({ color: 0xd9dfd8, roughness: 0.98, metalness: 0.0 });
-    const ground = new THREE.Mesh(new THREE.CircleGeometry(115, 64), gMat);
+    // Starfield & Moon for Malam (Night) mode
+    this.nightSkyGroup = new THREE.Group();
+    const starPositions = [];
+    for (let i = 0; i < 420; i++) {
+      const u = ((i * 73) % 360) * (Math.PI / 180);
+      const v = 0.14 + (((i * 137) % 100) / 100) * 0.82;
+      const phi = Math.acos(v);
+      const r = 128;
+      starPositions.push(r * Math.sin(phi) * Math.cos(u), r * Math.cos(phi), r * Math.sin(phi) * Math.sin(u));
+    }
+    const starGeo = new THREE.BufferGeometry();
+    starGeo.setAttribute("position", new THREE.Float32BufferAttribute(starPositions, 3));
+    const starMat = new THREE.PointsMaterial({ color: 0xeef5ff, size: 0.9, sizeAttenuation: true, transparent: true, opacity: 0.85 });
+    this.nightSkyGroup.add(new THREE.Points(starGeo, starMat));
+
+    const moon = new THREE.Mesh(
+      new THREE.SphereGeometry(2.6, 20, 16),
+      new THREE.MeshBasicMaterial({ color: 0xf4ecd2 })
+    );
+    moon.position.set(-46, 62, -55);
+    this.nightSkyGroup.add(moon);
+    this.nightSkyGroup.visible = false;
+    this.scene.add(this.nightSkyGroup);
+
+    this.groundMat = new THREE.MeshStandardMaterial({ color: 0xd9dfd8, roughness: 0.98, metalness: 0.0 });
+    const ground = new THREE.Mesh(new THREE.CircleGeometry(115, 64), this.groundMat);
     ground.rotation.x = -Math.PI / 2;
     ground.position.y = -0.145;
     ground.receiveShadow = true;
@@ -270,6 +321,32 @@ export class HouseViewer3D {
       this.scene.add(pt);
       this.interiorLights.push(pt);
     }
+
+    // Architectural porch & gate pillar warm wash lights (visible during Senja & Malam)
+    this.exteriorLights = [];
+    this.exteriorLightDefsA = [
+      [-3.8, 2.65, 2.8], [3.8, 2.65, 2.8],
+      [-4.2, 1.9, 10.1], [4.2, 1.9, 10.1],
+      [-0.8, 2.6, 0.4], [0.8, 2.6, 0.4]
+    ];
+    this.exteriorLightDefsB = [
+      [-9.2, 2.75, 2.5], [9.2, 2.75, 2.5],
+      [-9.4, 1.9, 9.6], [9.4, 1.9, 9.6],
+      [-4.6, 2.6, 0.3], [4.6, 2.6, 0.3]
+    ];
+    for (const [lx, ly, lz] of this.exteriorLightDefsA) {
+      const pt = new THREE.PointLight(0xffbd6b, 0, 14, 1.65);
+      pt.position.set(lx, ly, lz);
+      this.scene.add(pt);
+      this.exteriorLights.push(pt);
+    }
+  }
+
+  _updateExteriorLightPositions(typeId) {
+    const defs = typeId === "typeB" ? this.exteriorLightDefsB : this.exteriorLightDefsA;
+    for (let i = 0; i < this.exteriorLights.length && i < defs.length; i++) {
+      this.exteriorLights[i].position.set(...defs[i]);
+    }
   }
 
   _setupMeasureTools() {
@@ -289,7 +366,15 @@ export class HouseViewer3D {
     this.hemiLight.color.setHex(cfg.hemiSky);
     this.hemiLight.groundColor.setHex(cfg.hemiGround);
     this.hemiLight.intensity = cfg.hemiIntensity;
+    if (this.groundMat && cfg.groundColor !== undefined) {
+      this.groundMat.color.setHex(cfg.groundColor);
+    }
+    this.scene.environmentIntensity = cfg.envIntensity ?? 1.0;
     this.renderer.toneMappingExposure = cfg.exposure;
+    if (this.nightSkyGroup) {
+      this.nightSkyGroup.visible = !!cfg.isNight;
+    }
+    this.fitout?.setLightingBoost?.(this.currentLighting);
     this._syncInteriorLights(cfg);
   }
 
@@ -303,6 +388,11 @@ export class HouseViewer3D {
     const mult = this.warmLights ? Math.max(cfg.interiorGlow, 1.85) : cfg.interiorGlow;
     for (const pt of this.interiorLights) {
       pt.intensity = mult;
+    }
+    const extTarget = cfg.exteriorGlow || 0;
+    const extMult = this.warmLights ? extTarget : (cfg.isNight ? extTarget * 0.35 : 0);
+    for (const pt of this.exteriorLights) {
+      pt.intensity = extMult;
     }
   }
 
@@ -452,8 +542,10 @@ export class HouseViewer3D {
           }
 
           this.fitout = buildShowUnitFitout(resolvedType);
+          this._updateExteriorLightPositions(resolvedType);
           this.fitout.applyTheme(this.currentTheme);
           this.fitout.applyPackages(this.currentPackages);
+          this.fitout.setLightingBoost?.(this.currentLighting);
 
           root.add(this.fitout.lifestyleGroup);
           root.add(this.fitout.ceilingGroup);

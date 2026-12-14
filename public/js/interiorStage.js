@@ -713,6 +713,15 @@ export function buildShowUnitFitout(houseTypeId) {
     hasCeilingDecor() {
       return currentPkgState.curtainsLights !== false;
     },
+    setLightingBoost(mode) {
+      const isNight = mode === "malam";
+      const isDusk = mode === "senja";
+      mats.lampShade.emissiveIntensity = isNight ? 2.4 : isDusk ? 1.35 : 0.65;
+      mats.tvScreen.emissiveIntensity = isNight ? 1.55 : isDusk ? 1.25 : 1.05;
+      mats.gamingScreen.emissiveIntensity = isNight ? 1.7 : isDusk ? 1.45 : 1.25;
+      mats.rgbCyan.emissiveIntensity = isNight ? 2.2 : 1.5;
+      mats.rgbMagenta.emissiveIntensity = isNight ? 1.8 : 1.25;
+    },
     updateAnimation: (tick) => {
       updateTv();
       if (pkgGroups.gamingStudio.visible) updateGaming();

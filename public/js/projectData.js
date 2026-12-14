@@ -1,3 +1,59 @@
+export const BRAND_CONFIG = {
+  brandBadge: "CERIA HOMES",
+  siteSlug: "kph3",
+  navSubtitleSuffix: "Kuantan, Pahang",
+  publicUrl: "https://ceriahomes.com",
+  whatsappPhone: "601111338185",
+  brochurePdfUrl: "/assets/KPH3_Interior_ShowUnit_Brochure.pdf",
+  flyerPdfUrl: "/assets/KPH3_Launch_Flyer.pdf",
+  floorplanPdfUrl: "/assets/KPH3_Color_FloorPlans.pdf",
+  themeColors: {
+    primary950: "#0d261b",
+    primary900: "#163c2b",
+    primary800: "#1f513a",
+    primary700: "#296b4d",
+    accent500: "#c7a14a",
+    accent400: "#dec078",
+    accent200: "#f3e4bc",
+    surface50: "#f9f7f2",
+    surface100: "#f1ede4",
+    surface200: "#e5dfd2"
+  },
+  features: {
+    enable5DConfig: true,
+    enableThemes: true,
+    enableWalkMode: true,
+    enableAerial360: true,
+    enableNightMode: true,
+    enableMeasureTool: true,
+    enableMasterplan: true,
+    enableLoanCalculator: true,
+    enableKioskMode: true,
+    enableReelRecorder: true,
+    enableCadDownloads: true,
+    enableBrochureDownload: true,
+    enableFlyerDownload: true
+  },
+  masterplanTitle: "Peta Interaktif 28 Unit & Semakan Kelayakan Pembiayaan",
+  masterplanSubtitle: "Pilih Plot Lot (PT 156924–PT 156951) & Kira Ansuran LPPSA / Bank",
+  masterplanNote: "Status unit di bawah ialah simulasi demo — klik mana-mana plot untuk terus lihat model 3D unit tersebut",
+  masterplanRoadLabel: "JALAN PREMIX DALAMAN 40' (12.192m) • PARIT OSD 600mm • 4 PILI BOMBA",
+  masterplanZones: [
+    { key: "typeB", title: "Zon Semi-D Type B • 54'–58' × 51' (6 Unit • Hadap Tenggara)" },
+    { key: "road", title: "road" },
+    { key: "typeANW", title: "Zon Semi-D Type A (Baris Barat Laut • 40' × 70' • 10 Unit)" },
+    { key: "typeASE", title: "Zon Semi-D Type A (Baris Tenggara • 40' × 70' • 12 Unit)" }
+  ],
+  loanUi: {
+    defaultNetSalary: 4800,
+    salaryMin: 2500,
+    salaryMax: 12000,
+    priceMin: 280000,
+    priceMax: 600000,
+    defaultLotCode: "A-01"
+  }
+};
+
 export const PROJECT_INFO = {
   title: "Taman Kampung Padang Hills 3",
   subtitle: "Eksklusif 28 Unit • Rumah Berkembar Setingkat",
