@@ -49,13 +49,30 @@ export default {
       try {
         const body = await request.json();
         const unitInterest = body?.unitType || "Type A";
-        console.log(JSON.stringify({ event: "inquiry_received", unitInterest }));
+        const theme = body?.theme || "tropika";
+        const fitoutQuote = body?.fitoutQuote || null;
+        const refCode = `KPH3-${Date.now().toString(36).slice(-5).toUpperCase()}`;
+        console.log(
+          JSON.stringify({
+            event: "inquiry_received",
+            refCode,
+            unitInterest,
+            theme,
+            fitoutTotalRM: fitoutQuote?.totalRM || null,
+            packageCount: Array.isArray(fitoutQuote?.packages) ? fitoutQuote.packages.length : 0
+          })
+        );
         return Response.json(
           {
             ok: true,
+            refCode,
             receivedAt: new Date().toISOString(),
             unitInterest,
-            message: "Pertanyaan diterima. Wakil jualan Ceria Home Sdn Bhd akan menghubungi anda.",
+            theme,
+            fitoutQuote,
+            message: fitoutQuote?.totalFormatted
+              ? `Sebut harga 5D (${fitoutQuote.totalFormatted}) & pertanyaan (${refCode}) diterima! Wakil Ceria Home akan menghubungi anda.`
+              : `Pertanyaan (${refCode}) diterima. Wakil jualan Ceria Home Sdn Bhd akan menghubungi anda.`,
             contacts: ["011-113 38185", "012-638 1385", "011-113 38310", "012-638 1395"]
           },
           { status: 200 }

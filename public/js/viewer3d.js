@@ -3,6 +3,7 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { buildShowUnitFitout } from "./interiorStage.js";
+import { Aerial360Stage } from "./aerial360.js";
 
 const LIGHTING_PRESETS = {
   pagi: {
@@ -16,7 +17,7 @@ const LIGHTING_PRESETS = {
     hemiGround: 0x5c6e46,
     hemiIntensity: 0.85,
     exposure: 1.05,
-    interiorGlow: 0.15
+    interiorGlow: 0.22
   },
   siang: {
     skyTop: 0x9bd0f5,
@@ -29,7 +30,7 @@ const LIGHTING_PRESETS = {
     hemiGround: 0x6a7852,
     hemiIntensity: 1.0,
     exposure: 1.08,
-    interiorGlow: 0.0
+    interiorGlow: 0.05
   },
   senja: {
     skyTop: 0x1b2738,
@@ -65,7 +66,7 @@ export class HouseViewer3D {
     this.callbacks = callbacks;
 
     this.scene = new THREE.Scene();
-    this.camera = new THREE.PerspectiveCamera(42, 1, 0.15, 260);
+    this.camera = new THREE.PerspectiveCamera(42, 1, 0.12, 260);
     this.camera.position.set(-17.5, 7.2, 18.0);
 
     this.renderer = new THREE.WebGLRenderer({
@@ -90,7 +91,7 @@ export class HouseViewer3D {
     this.controls.enableDamping = true;
     this.controls.dampingFactor = 0.07;
     this.controls.maxPolarAngle = Math.PI * 0.49;
-    this.controls.minDistance = 2.5;
+    this.controls.minDistance = 2.2;
     this.controls.maxDistance = 62;
     this.controls.target.set(0, 2.2, -1.8);
 
@@ -100,6 +101,7 @@ export class HouseViewer3D {
     this.loader = new GLTFLoader();
     this.modelRoot = null;
     this.layerGroups = {};
+    this.bed4DefaultFurniture = [];
     this.layerVisibility = {};
     this.roofLiftTarget = 0;
     this.roofLiftCurrent = 0;
@@ -108,28 +110,92 @@ export class HouseViewer3D {
     this.clipPlane = new THREE.Plane(new THREE.Vector3(1, 0, 0), 0.08);
     this.raycaster = new THREE.Raycaster();
     this.pointerDownPos = null;
+    this.lastDragPos = null;
+    this.isDraggingLook = false;
     this.measureMode = false;
     this.measurePoints = [];
     this.camAnim = null;
     this.autoRotate = false;
     this.currentRooms = [];
     this.fitout = null;
-    this.fitoutMode = "inspirasi";
-    this.warmLights = false;
+    this.currentTheme = "tropika";
+    this.currentPackages = {};
+    this.warmLights = true;
     this.tourState = null;
+
+    // First-Person Walk Mode state (Roblox / game-like eye-level walk)
+    this.walkMode = false;
+    this.walkPos = new THREE.Vector3(5.05, 1.62, 10.8);
+    this.walkYaw = 0;
+    this.walkPitch = -0.04;
+    this.walkJoystick = { x: 0, z: 0 };
+    this.walkBobPhase = 0;
+    this.keysDown = new Set();
+
+    // Aerial 360° Panorama state
+    this.aerialMode = false;
+    this.aerialStage = new Aerial360Stage(callbacks.aerialHotspots || []);
+    if (callbacks.aerialConfig?.useCustomPhoto && callbacks.aerialConfig?.customPhotoUrl) {
+      this.aerialStage.loadEquirectUrl(callbacks.aerialConfig.customPhotoUrl).catch(() => {});
+    }
+
     this._animTick = 0;
+    this._lastFrameTime = performance.now();
     this.disposed = false;
 
     this._onResize = () => this.resize();
     this._onPointerDown = (e) => {
       this.pointerDownPos = { x: e.clientX, y: e.clientY };
+      this.lastDragPos = { x: e.clientX, y: e.clientY };
+      if (this.walkMode || this.aerialMode) {
+        this.isDraggingLook = true;
+      }
       if (this.tourState) this.stopTour();
     };
-    this._onPointerUp = (e) => this._handleClick(e);
+    this._onPointerMove = (e) => {
+      if (!this.isDraggingLook || !this.lastDragPos) return;
+      const dx = e.clientX - this.lastDragPos.x;
+      const dy = e.clientY - this.lastDragPos.y;
+      this.lastDragPos = { x: e.clientX, y: e.clientY };
+      if (this.aerialMode) {
+        this.aerialStage.lookByDelta(dx, dy);
+      } else if (this.walkMode) {
+        this.walkYaw -= dx * 0.0045;
+        this.walkPitch = Math.max(-1.05, Math.min(1.05, this.walkPitch - dy * 0.0045));
+      }
+    };
+    this._onPointerUp = (e) => {
+      this.isDraggingLook = false;
+      this.lastDragPos = null;
+      this._handleClick(e);
+    };
+    this._onWheel = (e) => {
+      if (this.aerialMode) {
+        e.preventDefault();
+        this.aerialStage.zoomDelta(e.deltaY);
+      }
+    };
+    this._onKeyDown = (e) => {
+      if (!this.walkMode) return;
+      const tag = document.activeElement?.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+      const k = e.key.toLowerCase();
+      if (["w", "a", "s", "d", "arrowup", "arrowdown", "arrowleft", "arrowright", "shift"].includes(k)) {
+        this.keysDown.add(k);
+        if (k.startsWith("arrow")) e.preventDefault();
+      }
+    };
+    this._onKeyUp = (e) => {
+      this.keysDown.delete(e.key.toLowerCase());
+    };
 
     window.addEventListener("resize", this._onResize);
+    window.addEventListener("keydown", this._onKeyDown);
+    window.addEventListener("keyup", this._onKeyUp);
+    window.addEventListener("pointermove", this._onPointerMove);
+    window.addEventListener("pointerup", this._onPointerUp);
     this.renderer.domElement.addEventListener("pointerdown", this._onPointerDown);
-    this.renderer.domElement.addEventListener("pointerup", this._onPointerUp);
+    this.renderer.domElement.addEventListener("wheel", this._onWheel, { passive: false });
 
     this.resize();
     this.setLighting("pagi");
@@ -137,7 +203,6 @@ export class HouseViewer3D {
   }
 
   _setupEnvironment() {
-    // Gradient Skydome Shader
     this.skyUniforms = {
       topColor: { value: new THREE.Color(0x7cb6de) },
       bottomColor: { value: new THREE.Color(0xeff4f0) }
@@ -168,7 +233,6 @@ export class HouseViewer3D {
     this.scene.add(new THREE.Mesh(skyGeo, skyMat));
     this.scene.fog = new THREE.FogExp2(0xe6efe9, 0.0055);
 
-    // Subtle Infinite Context Ground Apron outside the 3D lot
     const gMat = new THREE.MeshStandardMaterial({ color: 0xd9dfd8, roughness: 0.98, metalness: 0.0 });
     const ground = new THREE.Mesh(new THREE.CircleGeometry(115, 64), gMat);
     ground.rotation.x = -Math.PI / 2;
@@ -176,7 +240,6 @@ export class HouseViewer3D {
     ground.receiveShadow = true;
     this.scene.add(ground);
 
-    // Lights
     this.hemiLight = new THREE.HemisphereLight(0xdff2ff, 0x5c6e46, 0.85);
     this.scene.add(this.hemiLight);
 
@@ -194,14 +257,15 @@ export class HouseViewer3D {
     this.sunLight.shadow.bias = -0.0004;
     this.scene.add(this.sunLight);
 
-    // Warm Interior Room Glow Lights (activated strongly at Twilight 'senja')
+    // Warm interior lights + Bedroom 4 ambient glow point
     this.interiorLights = [];
     for (const [lx, ly, lz] of [
       [-5.0, 2.2, -2.5], [5.0, 2.2, -2.5],
       [-1.5, 2.2, -2.0], [1.5, 2.2, -2.0],
-      [-9.5, 2.2, -1.8], [9.5, 2.2, -1.8]
+      [-9.5, 2.2, -1.8], [9.5, 2.2, -1.8],
+      [-1.4, 2.2, -5.8], [1.4, 2.2, -5.8]
     ]) {
-      const pt = new THREE.PointLight(0xffcb82, 0.15, 11, 1.7);
+      const pt = new THREE.PointLight(0xffcb82, 0.22, 11, 1.7);
       pt.position.set(lx, ly, lz);
       this.scene.add(pt);
       this.interiorLights.push(pt);
@@ -242,6 +306,92 @@ export class HouseViewer3D {
     }
   }
 
+  setTheme(themeId) {
+    this.currentTheme = themeId || "tropika";
+    if (this.fitout) {
+      this.fitout.applyTheme(this.currentTheme);
+      this._applyLayerVisibility();
+    }
+  }
+
+  setFitoutPackages(pkgMap) {
+    this.currentPackages = { ...pkgMap };
+    if (this.fitout) {
+      this.fitout.applyPackages(this.currentPackages);
+      this._applyLayerVisibility();
+    }
+  }
+
+  setWalkMode(enabled, waypoint = null) {
+    this.walkMode = !!enabled;
+    this.keysDown.clear();
+    if (this.walkMode) {
+      this.aerialMode = false;
+      this.stopTour();
+      this.setAutoRotate(false);
+      this.controls.enabled = false;
+      this.camAnim = null;
+      this.camera.fov = 62;
+      this.camera.updateProjectionMatrix();
+      if (waypoint) {
+        this.jumpWalkTo(waypoint);
+      } else {
+        this._syncWalkCamera();
+      }
+    } else {
+      this.controls.enabled = !this.aerialMode;
+      this.camera.fov = 42;
+      this.camera.updateProjectionMatrix();
+    }
+  }
+
+  jumpWalkTo(waypoint) {
+    if (!waypoint) return;
+    this.walkPos.set(...waypoint.pos);
+    this.walkYaw = waypoint.yaw || 0;
+    this.walkPitch = waypoint.pitch || -0.04;
+    this._syncWalkCamera();
+  }
+
+  setWalkJoystick(vx, vz) {
+    this.walkJoystick.x = vx;
+    this.walkJoystick.z = vz;
+  }
+
+  _syncWalkCamera() {
+    const bob = Math.sin(this.walkBobPhase) * 0.015;
+    this.camera.position.set(this.walkPos.x, 1.62 + bob, this.walkPos.z);
+    const lookTarget = new THREE.Vector3(
+      this.walkPos.x - Math.sin(this.walkYaw) * Math.cos(this.walkPitch),
+      1.62 + bob + Math.sin(this.walkPitch),
+      this.walkPos.z - Math.cos(this.walkYaw) * Math.cos(this.walkPitch)
+    );
+    this.camera.lookAt(lookTarget);
+  }
+
+  setAerialMode(enabled) {
+    this.aerialMode = !!enabled;
+    if (this.aerialMode) {
+      this.walkMode = false;
+      this.stopTour();
+      this.controls.enabled = false;
+    } else {
+      this.controls.enabled = !this.walkMode;
+    }
+  }
+
+  lookAtAerialHotspot(azimuthDeg, pitchDeg) {
+    this.aerialStage.lookAtSpot(azimuthDeg, pitchDeg);
+  }
+
+  async loadAerialPhotoFile(file) {
+    return this.aerialStage.loadCustomFile(file);
+  }
+
+  resetAerialPhoto() {
+    this.aerialStage.resetProcedural();
+  }
+
   async loadModel(url, defaultCamera, rooms = [], houseTypeId = null) {
     if (this.callbacks.onLoading) this.callbacks.onLoading(true, null);
     this.currentRooms = rooms;
@@ -253,6 +403,7 @@ export class HouseViewer3D {
     }
     this.fitout = null;
     this.layerGroups = {};
+    this.bed4DefaultFurniture = [];
 
     return new Promise((resolve, reject) => {
       this.loader.load(
@@ -273,7 +424,7 @@ export class HouseViewer3D {
             }
             if (obj.name) {
               const matchedKey = KNOWN_LAYERS.find(
-                (k) => obj.name === k || obj.name.startsWith(k + ":") || obj.name.startsWith(k + "_") || /^.+[0-9]+$/.test(obj.name) && obj.name.startsWith(k)
+                (k) => obj.name === k || obj.name.startsWith(k + ":") || obj.name.startsWith(k + "_") || (/^.+[0-9]+$/.test(obj.name) && obj.name.startsWith(k))
               );
               if (matchedKey) {
                 if (!this.layerGroups[matchedKey]) this.layerGroups[matchedKey] = [];
@@ -282,9 +433,28 @@ export class HouseViewer3D {
             }
           });
 
-          // Inject procedural interior lifestyle staging, curtains, humans, lighting & porch vehicles
           const resolvedType = houseTypeId || (url.includes("type-b") ? "typeB" : "typeA");
+          root.updateMatrixWorld(true);
+          const furnNodes = this.layerGroups["Interior_Furniture"] || [];
+          const box = new THREE.Box3();
+          const center = new THREE.Vector3();
+          for (const fn of furnNodes) {
+            fn.traverse((m) => {
+              if (!m.isMesh) return;
+              box.setFromObject(m);
+              box.getCenter(center);
+              const inBed4A = resolvedType === "typeA" && Math.abs(center.x) < 2.95 && center.z < -4.95 && center.z > -7.65;
+              const inBed4B = resolvedType === "typeB" && Math.abs(center.x) < 2.95 && center.z < -3.35 && center.z > -6.55;
+              if (inBed4A || inBed4B) {
+                this.bed4DefaultFurniture.push(m);
+              }
+            });
+          }
+
           this.fitout = buildShowUnitFitout(resolvedType);
+          this.fitout.applyTheme(this.currentTheme);
+          this.fitout.applyPackages(this.currentPackages);
+
           root.add(this.fitout.lifestyleGroup);
           root.add(this.fitout.ceilingGroup);
           root.add(this.fitout.vehiclesGroup);
@@ -294,7 +464,6 @@ export class HouseViewer3D {
           this.layerGroups["Interior_Lifestyle"] = [this.fitout.lifestyleGroup];
           this.layerGroups["CarPorch_Vehicles"] = [this.fitout.vehiclesGroup];
 
-          // Apply current layer visibility & clipping state
           this.modelRoot = root;
           this.scene.add(root);
 
@@ -305,7 +474,7 @@ export class HouseViewer3D {
           this._applyLayerVisibility();
           this._applySingleUnitSlice();
 
-          if (defaultCamera) {
+          if (defaultCamera && !this.walkMode && !this.aerialMode) {
             this.flyTo(defaultCamera.pos, defaultCamera.target, false);
           }
 
@@ -332,16 +501,22 @@ export class HouseViewer3D {
       const visible = this.layerVisibility[key] !== false;
       for (const n of nodes) n.visible = visible;
     }
-    // Keep ceiling fans/pendants hidden unless BOTH Roof_Assembly & Interior_Lifestyle are visible
     if (this.fitout?.ceilingGroup) {
       const roofOn = this.layerVisibility["Roof_Assembly"] !== false;
       const lifestyleOn = this.layerVisibility["Interior_Lifestyle"] !== false;
-      this.fitout.ceilingGroup.visible = roofOn && lifestyleOn;
+      this.fitout.ceilingGroup.visible = roofOn && lifestyleOn && this.fitout.hasCeilingDecor();
+    }
+    const hideBed4Default = !!this.currentPackages?.gamingStudio || this.currentTheme === "gaming";
+    for (const m of this.bed4DefaultFurniture) {
+      m.visible = !hideBed4Default && this.layerVisibility["Interior_Furniture"] !== false;
     }
   }
 
   startTour(stops, onStep) {
     if (!stops || !stops.length) return;
+    if (this.walkMode) this.setWalkMode(false);
+    this.aerialMode = false;
+    this.controls.enabled = true;
     this.tourState = { stops, idx: 0, holdFrames: 170, timer: 165, onStep };
   }
 
@@ -365,7 +540,6 @@ export class HouseViewer3D {
 
   setSingleUnitMode(enabled, side = "right") {
     this.singleUnitOnly = enabled;
-    // Slice cleanly down X=0 party wall centerline (+X kept on right unit)
     this.clipPlane.set(new THREE.Vector3(side === "right" ? 1 : -1, 0, 0), 0.0);
     this._applySingleUnitSlice();
   }
@@ -401,10 +575,10 @@ export class HouseViewer3D {
   }
 
   _handleClick(e) {
-    if (!this.measureMode || !this.modelRoot || !this.pointerDownPos) return;
+    if (this.walkMode || this.aerialMode || !this.measureMode || !this.modelRoot || !this.pointerDownPos) return;
     const dx = e.clientX - this.pointerDownPos.x;
     const dy = e.clientY - this.pointerDownPos.y;
-    if (Math.hypot(dx, dy) > 5) return; // Was a camera drag, not a point click
+    if (Math.hypot(dx, dy) > 5) return;
 
     const rect = this.renderer.domElement.getBoundingClientRect();
     const ndc = new THREE.Vector2(
@@ -416,9 +590,7 @@ export class HouseViewer3D {
     if (!hits.length) return;
 
     const pt = hits[0].point.clone();
-    if (this.measurePoints.length >= 2) {
-      this.clearMeasurements();
-    }
+    if (this.measurePoints.length >= 2) this.clearMeasurements();
     this.measurePoints.push(pt);
 
     const marker = new THREE.Mesh(
@@ -453,6 +625,8 @@ export class HouseViewer3D {
   }
 
   flyTo(pos, target, smooth = true) {
+    if (this.walkMode) this.setWalkMode(false);
+    if (this.aerialMode) this.setAerialMode(false);
     if (!smooth) {
       this.camera.position.set(...pos);
       this.controls.target.set(...target);
@@ -470,7 +644,11 @@ export class HouseViewer3D {
   }
 
   captureScreenshotDataUrl() {
-    this.renderer.render(this.scene, this.camera);
+    if (this.aerialMode) {
+      this.renderer.render(this.aerialStage.scene, this.aerialStage.camera);
+    } else {
+      this.renderer.render(this.scene, this.camera);
+    }
     return this.renderer.domElement.toDataURL("image/png");
   }
 
@@ -480,11 +658,12 @@ export class HouseViewer3D {
     const h = this.container.clientHeight || 600;
     this.camera.aspect = w / h;
     this.camera.updateProjectionMatrix();
+    this.aerialStage.setAspect(w / h);
     this.renderer.setSize(w, h);
   }
 
   _updateProjectedPins() {
-    if (!this.callbacks.onPinsProject || !this.currentRooms?.length) return;
+    if (!this.callbacks.onPinsProject || !this.currentRooms?.length || this.aerialMode) return;
     const w = this.container.clientWidth;
     const h = this.container.clientHeight;
     const projected = this.currentRooms.map((rm) => {
@@ -503,13 +682,65 @@ export class HouseViewer3D {
     this.callbacks.onPinsProject(projected);
   }
 
+  _updateAerialPins() {
+    if (!this.callbacks.onAerialHotspotsProject || !this.aerialMode) return;
+    const w = this.container.clientWidth;
+    const h = this.container.clientHeight;
+    this.callbacks.onAerialHotspotsProject(this.aerialStage.projectHotspots(w, h));
+  }
+
+  _stepWalk(dt) {
+    let moveFwd = this.walkJoystick.z;
+    let moveStrafe = this.walkJoystick.x;
+    if (this.keysDown.has("w") || this.keysDown.has("arrowup")) moveFwd += 1;
+    if (this.keysDown.has("s") || this.keysDown.has("arrowdown")) moveFwd -= 1;
+    if (this.keysDown.has("d") || this.keysDown.has("arrowright")) moveStrafe += 1;
+    if (this.keysDown.has("a") || this.keysDown.has("arrowleft")) moveStrafe -= 1;
+
+    if (Math.abs(moveFwd) > 0.02 || Math.abs(moveStrafe) > 0.02) {
+      const sprint = this.keysDown.has("shift") ? 1.7 : 1.0;
+      const speed = 3.5 * sprint * dt;
+      const mag = Math.hypot(moveFwd, moveStrafe);
+      const nf = moveFwd / Math.max(1, mag);
+      const ns = moveStrafe / Math.max(1, mag);
+
+      const sinY = Math.sin(this.walkYaw);
+      const cosY = Math.cos(this.walkYaw);
+      // Forward vector = (-sinY, -cosY), Right vector = (cosY, -sinY)
+      const dx = (-sinY * nf + cosY * ns) * speed;
+      const dz = (-cosY * nf - sinY * ns) * speed;
+      this.walkPos.x = Math.max(-16.5, Math.min(16.5, this.walkPos.x + dx));
+      this.walkPos.z = Math.max(-14.5, Math.min(13.8, this.walkPos.z + dz));
+      this.walkBobPhase += dt * 11.0;
+    }
+    this._syncWalkCamera();
+  }
+
   _animate() {
     if (this.disposed) return;
     requestAnimationFrame(() => this._animate());
 
+    const now = performance.now();
+    const dt = Math.min(0.06, (now - this._lastFrameTime) / 1000);
+    this._lastFrameTime = now;
     this._animTick++;
+
+    if (this.aerialMode) {
+      if (this.autoRotate) this.aerialStage.stepAutoPan();
+      this.renderer.render(this.aerialStage.scene, this.aerialStage.camera);
+      this._updateAerialPins();
+      return;
+    }
+
     if (this.fitout && this._animTick % 3 === 0) {
       this.fitout.updateAnimation(this._animTick * 0.016);
+    }
+
+    if (this.walkMode) {
+      this._stepWalk(dt);
+      this.renderer.render(this.scene, this.camera);
+      this._updateProjectedPins();
+      return;
     }
 
     if (this.tourState && !this.camAnim) {
@@ -547,9 +778,14 @@ export class HouseViewer3D {
   dispose() {
     this.disposed = true;
     window.removeEventListener("resize", this._onResize);
+    window.removeEventListener("keydown", this._onKeyDown);
+    window.removeEventListener("keyup", this._onKeyUp);
+    window.removeEventListener("pointermove", this._onPointerMove);
+    window.removeEventListener("pointerup", this._onPointerUp);
     this.renderer.domElement.removeEventListener("pointerdown", this._onPointerDown);
-    this.renderer.domElement.removeEventListener("pointerup", this._onPointerUp);
+    this.renderer.domElement.removeEventListener("wheel", this._onWheel);
     this.controls.dispose();
+    this.aerialStage.dispose();
     this.renderer.dispose();
     if (this.renderer.domElement.parentNode === this.container) {
       this.container.removeChild(this.renderer.domElement);

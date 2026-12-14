@@ -229,3 +229,189 @@ export const HOUSE_TYPES = {
     ]
   }
 };
+
+export const ROOM_THEMES = {
+  tropika: {
+    id: "tropika",
+    label: "Moden Tropika",
+    badge: "Tema Asal Show-Unit",
+    desc: "Gabungan kayu oak hangat, marmar gading & aksen hijau zamrud mewah.",
+    swatches: [
+      { name: "Kayu Oak Hangat", hex: "#c29368" },
+      { name: "Marmar Gading", hex: "#f5f1e8" },
+      { name: "Zamrud Diraja", hex: "#24563f" },
+      { name: "Linen Pasir", hex: "#d8d3c8" },
+      { name: "Emas Anod", hex: "#c89f4e" }
+    ],
+    autoEnableGamingPackage: false
+  },
+  japandi: {
+    id: "japandi",
+    label: "Japandi Minimalis",
+    badge: "Tenang & Semula Jadi",
+    desc: "Palet kayu birch cerah, batu kapur kusam, boucle oat & kemasan sage lembut.",
+    swatches: [
+      { name: "Kayu Birch Cerah", hex: "#dfc7a7" },
+      { name: "Batu Kapur Matte", hex: "#ebe7df" },
+      { name: "Sage Lembut", hex: "#6f8572" },
+      { name: "Oat Boucle", hex: "#e6dfd3" },
+      { name: "Terakota Hangat", hex: "#b87a5b" }
+    ],
+    autoEnableGamingPackage: false
+  },
+  gaming: {
+    id: "gaming",
+    label: "Urban & Studio Gaming",
+    badge: "Pilihan Generasi Muda",
+    desc: "Ruang tamu moden gelap-kontras dengan Bilik 4 ditukar menjadi Studio Gaming / WFH RGB.",
+    swatches: [
+      { name: "Walnut Arang", hex: "#3d3129" },
+      { name: "Batu Slate", hex: "#50565e" },
+      { name: "Lampu Neon Cyan", hex: "#38d9f5" },
+      { name: "Kain Kelabu Urban", hex: "#8e9399" },
+      { name: "Aksen Kuning Mustard", hex: "#d99e32" }
+    ],
+    autoEnableGamingPackage: true
+  }
+};
+
+export const FITOUT_PACKAGES_5D = [
+  {
+    id: "flooring",
+    label: "Lantai Laminasi Oak (4 Bilik) & Marmar Ruang Tamu",
+    shortLabel: "Lantai Oak & Marmar",
+    category: "Kemasan Lantai",
+    spec: "8mm AC4 Oak + Jubin Marmar 600×600mm + Karpet Tenun",
+    qtyByType: { typeA: "86 m²", typeB: "78 m²" },
+    priceByType: { typeA: 5800, typeB: 5400 },
+    defaultOn: true
+  },
+  {
+    id: "kitchenIsland",
+    label: "Kabinet Dapur Penuh, Hood/Hob, Peti Ais & Meja Pulau Quartz",
+    shortLabel: "Dapur & Meja Pulau",
+    category: "Kabinet & Perkakas",
+    spec: "Kabinet Atas-Bawah + Meja Pulau/Peninsula 2 Kerusi Bar",
+    qtyByType: { typeA: "1 Set Penuh + Island 1.25m", typeB: "1 Set Penuh + Peninsula 1.15m" },
+    priceByType: { typeA: 13200, typeB: 12500 },
+    defaultOn: true
+  },
+  {
+    id: "wardrobe",
+    label: "Dinding TV Fluted 65\" & Almari Bina-Dalam Bilik Utama",
+    shortLabel: "TV Wall & Almari Utama",
+    category: "Pertukangan Bina-Dalam",
+    spec: "Panel Fluted + TV LED 65\" + Almari Walnut Penuh Tinggi",
+    qtyByType: { typeA: "2 Unit Penuh Tinggi", typeB: "2 Unit Penuh Tinggi" },
+    priceByType: { typeA: 6300, typeB: 6000 },
+    defaultOn: true
+  },
+  {
+    id: "furniture",
+    label: "Set Sofa L, Meja Makan Keluarga & 4 Set Katil Lengkap",
+    shortLabel: "Perabot Tamu & 4 Bilik",
+    category: "Perabot Longgar",
+    spec: "Sofa L 4-Tempat Duduk, Set Makan 6 Kerusi & 4 Katil/Tilam",
+    qtyByType: { typeA: "11 Item Utama", typeB: "11 Item Utama" },
+    priceByType: { typeA: 15800, typeB: 14900 },
+    defaultOn: true
+  },
+  {
+    id: "curtainsLights",
+    label: "Langsir Penuh, Kipas Siling, Lampu Pendant & Lukisan Dinding",
+    shortLabel: "Langsir, Lampu & Kipas",
+    category: "Pencahayaan & Dekor",
+    spec: "Langsir Blackout + Sheer, 2 Kipas DC, Pendant & 5 Lampu Hangat",
+    qtyByType: { typeA: "6 Tingkap + 7 Lampu", typeB: "5 Tingkap + 7 Lampu" },
+    priceByType: { typeA: 7400, typeB: 7100 },
+    defaultOn: true
+  },
+  {
+    id: "gamingStudio",
+    label: "Naik Taraf Bilik 4: Studio Gaming / WFH & Suis Pintar WiFi",
+    shortLabel: "Studio Gaming & Pintar",
+    category: "Gaya Hidup Pintar",
+    spec: "Meja Dual-Monitor Melengkung, Kerusi Ergonomik, Panel Akustik & LED RGB",
+    qtyByType: { typeA: "1 Bilik Lengkap Studio", typeB: "1 Bilik Lengkap Studio" },
+    priceByType: { typeA: 4200, typeB: 4200 },
+    defaultOn: false
+  }
+];
+
+export const WALK_WAYPOINTS = {
+  typeA: [
+    { id: "gate", label: "Pagar Depan", pos: [5.05, 1.62, 10.8], yaw: 0, pitch: -0.04 },
+    { id: "porch", label: "Anjung Kereta", pos: [3.65, 1.62, 4.2], yaw: 0.12, pitch: -0.05 },
+    { id: "living", label: "Ruang Tamu", pos: [5.05, 1.62, -1.6], yaw: 0.72, pitch: -0.06 },
+    { id: "dining", label: "Dapur & Pulau", pos: [5.35, 1.62, -4.4], yaw: 0.15, pitch: -0.08 },
+    { id: "master", label: "Bilik Utama", pos: [2.25, 1.62, -1.4], yaw: 0.65, pitch: -0.06 },
+    { id: "bed4", label: "Bilik 4 (Studio)", pos: [2.52, 1.58, -5.22], yaw: 1.08, pitch: -0.22 }
+  ],
+  typeB: [
+    { id: "gate", label: "Pagar Depan", pos: [9.85, 1.62, 10.2], yaw: 0, pitch: -0.04 },
+    { id: "porch", label: "Anjung C-Portal", pos: [8.45, 1.62, 3.8], yaw: -0.15, pitch: -0.05 },
+    { id: "living", label: "Ruang Tamu", pos: [8.25, 1.62, -1.65], yaw: -1.35, pitch: -0.06 },
+    { id: "dining", label: "Dapur & Makan", pos: [5.65, 1.62, -3.2], yaw: 0.05, pitch: -0.08 },
+    { id: "master", label: "Bilik Utama", pos: [10.8, 1.62, -3.7], yaw: 0.25, pitch: -0.06 },
+    { id: "bed4", label: "Bilik 4 (Studio)", pos: [1.5, 1.62, -3.8], yaw: 0.0, pitch: -0.06 }
+  ]
+};
+
+export const AERIAL_360_DATA = {
+  // Drop your 2:1 equirectangular DJI drone photo at /assets/aerial-360.jpg and set useCustomPhoto: true
+  customPhotoUrl: "/assets/aerial-360.jpg",
+  useCustomPhoto: false,
+  altitudeLabel: "Simulasi Udara 48m • Lot 1185 (PT 156924–PT 156951)",
+  hotspots: [
+    {
+      id: "site-center",
+      title: "Tapak KPH3 — 28 Unit Semi-D Freehold",
+      dist: "0.0 km (Lokasi Anda)",
+      desc: "22 Unit Type A (40'×70') & 6 Unit Type B (54'–58'×51') lengkap Jalan Premix 40' & Parit OSD 600mm lulus MBK.",
+      azimuthDeg: 0,
+      pitchDeg: -54,
+      actionType: "typeA"
+    },
+    {
+      id: "typeb-zone",
+      title: "Zon Eksklusif Type B (6 Unit Muka Lebar)",
+      dist: "Plot Hujung",
+      desc: "Laman sisi ekstra lebar 5.47 m dengan sayap Ruang Tamu bertingkat.",
+      azimuthDeg: 42,
+      pitchDeg: -42,
+      actionType: "typeB"
+    },
+    {
+      id: "road-main",
+      title: "Jalan Kuantan – Sungai Lembing",
+      dist: "0.3 km Akses Utama",
+      desc: "Akses terus melalui Lorong Kg. Padang Permai 24 ke laluan utama Kuantan.",
+      azimuthDeg: 118,
+      pitchDeg: -14
+    },
+    {
+      id: "sm-vokasional",
+      title: "SM Pendidikan Khas Vokasional Kuantan",
+      dist: "0.5 km",
+      desc: "Kemudahan pendidikan berhampiran di koridor Kampung Padang.",
+      azimuthDeg: 68,
+      pitchDeg: -9
+    },
+    {
+      id: "bukit-goh",
+      title: "BS Freshmart, KFC & Shell Bukit Goh",
+      dist: "1.2 – 1.8 km",
+      desc: "Pusat komersial harian, pasar raya segar, restoran & stesen minyak terdekat.",
+      azimuthDeg: -72,
+      pitchDeg: -8
+    },
+    {
+      id: "sasmec-kmc",
+      title: "SASMEC @ IIUM & KMI Kuantan Medical Centre",
+      dist: "2.5 km",
+      desc: "Akses pantas ke pusat perubatan pakar utama & Bandar Indera Mahkota.",
+      azimuthDeg: -138,
+      pitchDeg: -6
+    }
+  ]
+};

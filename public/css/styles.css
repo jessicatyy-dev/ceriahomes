@@ -434,7 +434,7 @@ body {
 
 .inspector-tabs {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   background: #0d1f17;
   border-bottom: 1px solid rgba(255, 255, 255, 0.1);
 }
@@ -442,12 +442,13 @@ body {
 .inspector-tab {
   border: none;
   background: transparent;
-  color: rgba(255, 255, 255, 0.7);
-  padding: 12px 8px;
-  font-size: 0.78rem;
+  color: rgba(255, 255, 255, 0.72);
+  padding: 11px 6px;
+  font-size: 0.73rem;
   font-weight: 700;
   cursor: pointer;
   border-bottom: 2px solid transparent;
+  white-space: nowrap;
 }
 
 .inspector-tab.active {
@@ -1252,4 +1253,372 @@ body {
   .topbar-inner {
     padding: 10px 14px;
   }
+}
+
+/* Interactive Themes, 5D BoQ Configurator, Walk Mode Thumbstick & Aerial 360 Hotspots */
+.theme-cards-grid {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.theme-card {
+  text-align: left;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 11px;
+  padding: 10px 11px;
+  color: #fff;
+  cursor: pointer;
+  transition: border-color 0.16s, background 0.16s;
+}
+
+.theme-card:hover {
+  background: rgba(255, 255, 255, 0.09);
+}
+
+.theme-card.active {
+  background: rgba(31, 81, 58, 0.65);
+  border-color: var(--gold-400);
+  box-shadow: inset 0 0 0 1px rgba(222, 192, 120, 0.3);
+}
+
+.theme-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.theme-card-top strong {
+  font-size: 0.81rem;
+  color: #fff;
+}
+
+.theme-badge {
+  font-size: 0.64rem;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(222, 192, 120, 0.18);
+  color: var(--gold-200);
+}
+
+.theme-card p {
+  margin: 0 0 7px;
+  font-size: 0.71rem;
+  line-height: 1.4;
+  color: rgba(255, 255, 255, 0.74);
+}
+
+.swatch-strip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.swatch-dot {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 255, 255, 0.45);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+}
+
+.boq-list {
+  display: grid;
+  gap: 7px;
+}
+
+.boq-item {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 9px;
+  align-items: flex-start;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 10px;
+  padding: 9px 10px;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.boq-item.checked {
+  background: rgba(31, 81, 58, 0.35);
+  border-color: rgba(222, 192, 120, 0.45);
+}
+
+.boq-item input[type="checkbox"] {
+  margin-top: 3px;
+  accent-color: var(--gold-400);
+  width: 15px;
+  height: 15px;
+  cursor: pointer;
+}
+
+.boq-meta-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: #fff;
+}
+
+.boq-price {
+  color: var(--gold-400);
+  white-space: nowrap;
+}
+
+.boq-spec {
+  font-size: 0.68rem;
+  color: rgba(255, 255, 255, 0.68);
+  margin-top: 2px;
+  line-height: 1.35;
+}
+
+.boq-qty {
+  display: inline-block;
+  margin-top: 4px;
+  font-size: 0.65rem;
+  padding: 1px 6px;
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--gold-200);
+}
+
+.boq-total-box {
+  margin-top: 12px;
+  padding: 12px;
+  border-radius: 12px;
+  background: linear-gradient(145deg, rgba(22, 60, 43, 0.9), rgba(13, 31, 23, 0.95));
+  border: 1px solid var(--gold-500);
+}
+
+.boq-total-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 4px;
+}
+
+.boq-total-row span {
+  font-size: 0.76rem;
+  color: var(--gold-200);
+}
+
+.boq-total-row strong {
+  font-size: 1.18rem;
+  color: var(--gold-400);
+}
+
+.boq-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7px;
+  margin-top: 10px;
+}
+
+.boq-action-btn {
+  border: none;
+  border-radius: 8px;
+  padding: 8px 9px;
+  font-size: 0.73rem;
+  font-weight: 700;
+  cursor: pointer;
+  text-align: center;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.boq-action-btn.primary {
+  background: linear-gradient(135deg, var(--gold-400), var(--gold-500));
+  color: var(--emerald-950);
+}
+
+.boq-action-btn.wa {
+  background: #1f7a4c;
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+}
+
+/* Walk Mode Floating HUD & Thumbstick */
+.walk-hud-banner {
+  position: absolute;
+  top: 74px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(13, 38, 27, 0.94);
+  border: 1px solid var(--gold-400);
+  color: #fff;
+  padding: 8px 12px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: center;
+  max-width: calc(100% - 28px);
+  box-shadow: var(--shadow-lg);
+  z-index: 26;
+  font-size: 0.74rem;
+}
+
+.walk-wp-btn {
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+  padding: 4px 8px;
+  border-radius: 999px;
+  font-size: 0.69rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.walk-wp-btn:hover {
+  background: var(--gold-400);
+  color: var(--emerald-950);
+  border-color: var(--gold-400);
+}
+
+.walk-joystick-wrap {
+  position: absolute;
+  left: 20px;
+  bottom: 72px;
+  z-index: 26;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  pointer-events: auto;
+}
+
+.walk-joystick-base {
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  background: rgba(13, 38, 27, 0.72);
+  border: 2px solid rgba(222, 192, 120, 0.55);
+  backdrop-filter: blur(8px);
+  position: relative;
+  touch-action: none;
+  cursor: grab;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+
+.walk-joystick-knob {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--gold-400), var(--gold-500));
+  border: 2px solid #fff;
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+}
+
+.walk-joystick-label {
+  font-size: 0.65rem;
+  font-weight: 700;
+  color: var(--gold-200);
+  background: rgba(13, 38, 27, 0.8);
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+/* Aerial 360 Hotspots & Overlay Card */
+.aerial-pin {
+  position: absolute;
+  transform: translate(-50%, -100%);
+  pointer-events: auto;
+  background: rgba(13, 38, 27, 0.92);
+  color: #fff;
+  border: 1.5px solid var(--gold-400);
+  border-radius: 999px;
+  padding: 5px 11px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+}
+
+.aerial-pin small {
+  color: var(--gold-400);
+  font-family: "JetBrains Mono", monospace;
+}
+
+.aerial-pin.active,
+.aerial-pin:hover {
+  background: var(--gold-400);
+  color: var(--emerald-950);
+  z-index: 6;
+}
+
+.aerial-pin.active small,
+.aerial-pin:hover small {
+  color: var(--emerald-950);
+}
+
+.aerial-info-card {
+  position: absolute;
+  bottom: 72px;
+  right: 16px;
+  width: 310px;
+  max-width: calc(100% - 32px);
+  background: rgba(13, 38, 27, 0.94);
+  border: 1px solid var(--gold-400);
+  border-radius: 14px;
+  padding: 12px 14px;
+  color: #fff;
+  z-index: 26;
+  box-shadow: var(--shadow-lg);
+}
+
+.aerial-info-card h4 {
+  margin: 0 0 4px;
+  color: var(--gold-400);
+  font-size: 0.86rem;
+}
+
+.aerial-info-card p {
+  margin: 0 0 9px;
+  font-size: 0.74rem;
+  line-height: 1.45;
+  color: rgba(255, 255, 255, 0.84);
+}
+
+.hud-hidden .topbar,
+.hud-hidden .hud-top-bar,
+.hud-hidden .hud-bottom-bar,
+.hud-hidden .walk-hud-banner,
+.hud-hidden .walk-joystick-wrap,
+.hud-hidden .tour-banner,
+.hud-hidden .aerial-info-card,
+.hud-hidden .room-pins-layer,
+.hud-hidden .inspector-sidebar,
+.hud-hidden .content-band,
+.hud-hidden .footer-band {
+  display: none !important;
+}
+
+.hud-hidden .viewer-shell {
+  grid-template-columns: 1fr !important;
+  max-width: 100% !important;
+  min-height: 100vh !important;
+}
+
+.hud-hidden .viewport-container {
+  height: 100vh !important;
+  max-height: none !important;
 }
