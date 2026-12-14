@@ -48,17 +48,25 @@ export default {
     if (url.pathname === "/api/inquiry" && request.method === "POST") {
       try {
         const body = await request.json();
+        const unitInterest = body?.unitType || "Type A";
+        console.log(JSON.stringify({ event: "inquiry_received", unitInterest }));
         return Response.json(
           {
             ok: true,
             receivedAt: new Date().toISOString(),
-            unitInterest: body.unitType || "Type A",
+            unitInterest,
             message: "Pertanyaan diterima. Wakil jualan Ceria Home Sdn Bhd akan menghubungi anda.",
             contacts: ["011-113 38185", "012-638 1385", "011-113 38310", "012-638 1395"]
           },
           { status: 200 }
         );
-      } catch {
+      } catch (err) {
+        console.error(
+          JSON.stringify({
+            event: "inquiry_invalid_json",
+            error: err instanceof Error ? err.message : String(err)
+          })
+        );
         return Response.json({ ok: false, error: "Invalid JSON payload" }, { status: 400 });
       }
     }

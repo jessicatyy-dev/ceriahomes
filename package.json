@@ -11,6 +11,6 @@
     "build": "echo Static React + Three.js ES module bundle ready in ./public"
   },
   "devDependencies": {
-    "wrangler": "^3.90.0"
+    "wrangler": "^4.0.0"
   }
 }
