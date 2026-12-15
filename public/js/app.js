@@ -1521,7 +1521,7 @@ function App() {
         <div className="emerald-hero-banner">
           <div>
             <div style=${{ fontSize: "0.75rem", letterSpacing: "0.14em", textTransform: "uppercase", color: "#f3e4bc", marginBottom: "6px", fontWeight: 700 }}>
-              Hakmilik Kekal (Freehold) • 4 Bilik Tidur • 2 Bilik Air
+              Freehold • Bebas Tangga (Step-Free) • Berpagar &amp; Kalis Api BOMBA • 5 Min ke Hospital
             </div>
             <h2 className="serif"><em>${PROJECT_INFO.tagline}</em></h2>
             <p>${PROJECT_INFO.description}</p>
@@ -2029,8 +2029,8 @@ function App() {
       <section id="siteplan" className="content-band" style=${{ paddingTop: "10px" }}>
         <div className="section-header">
           <div>
-            <div className="eyebrow">Pelan Tapak & Kemudahan Berdekatan</div>
-            <h2 className="section-title">Lokasi Strategik di Jalan Kuantan – Sungai Lembing</h2>
+            <div className="eyebrow">Akses Mudah &amp; Kemudahan Sekitar • Everything Within 5–8 Minutes</div>
+            <h2 className="section-title">Lokasi Tenang Dengan Akses Pantas Sekolah, Kedai &amp; Hospital</h2>
           </div>
           <div style=${{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
             <button
@@ -2099,7 +2099,9 @@ function App() {
                 (am) => html`
                   <div key=${am.name} className="amenity-row">
                     <span className="amenity-dist">${am.dist}</span>
-                    <span style=${{ fontSize: "0.86rem", fontWeight: 600 }}>${am.name}</span>
+                    <span style=${{ fontSize: "0.86rem", fontWeight: 600 }}>
+                      ${am.cat ? html`<small style=${{ color: "#296b4d", fontWeight: 800, marginRight: "6px" }}>[${am.cat}]</small>` : null}${am.name}
+                    </span>
                   </div>
                 `
               )}

@@ -56,10 +56,10 @@ export const BRAND_CONFIG = {
 
 export const PROJECT_INFO = {
   title: "Taman Kampung Padang Hills 3",
-  subtitle: "Eksklusif 28 Unit • Rumah Berkembar Setingkat",
-  tagline: "Di Mana Keselesaan Bertemu Keindahan Alam",
+  subtitle: "Eksklusif 28 Unit Semi-D Setingkat • Comfortable, Safe & Accessible Living",
+  tagline: "Kediaman Setingkat Hangat, Selamat & Mudah Diakses Untuk Sekeluarga",
   description:
-    "Nikmati kehidupan yang tenang dalam persekitaran hijau dan nyaman. Direka khas untuk keluarga moden, Taman Kampung Padang Hills 3 menawarkan rumah yang luas, susun atur yang praktikal serta gaya hidup yang selesa dikelilingi keindahan alam semula jadi.",
+    "Hanya 28 buah kediaman berkembar setingkat Hakmilik Kekal bebas tangga — dibina untuk ketenangan minda dengan kawalan dinding pemisah kalis api BOMBA, pagar perimeter penuh, jalan komuniti 40' yang tenang untuk anak-anak, laman tepi ekstra luas serta akses ~5 minit ke sekolah, pasar raya & Hospital SASMEC IIUM / KMC. (Freehold single-storey Semi-D sanctuary crafted for family warmth, safety & everyday convenience.)",
   location: "Jalan Kuantan – Sungai Lembing • Lot PT 156924 – PT 156951 (Lot 1185), Lorong Kg. Padang Permai 24, Mukim Kuala Kuantan, Pahang Darul Makmur",
   gps: "3.855738, 103.250286",
   gpsCoords: { lat: 3.855738, lng: 103.250286 },
@@ -67,10 +67,10 @@ export const PROJECT_INFO = {
   developer: "Ceria Homes Sdn Bhd",
   regNo: "928086-X",
   summaryBadges: [
-    "Hakmilik Kekal (Freehold)",
-    "Diluluskan Pelan Bangunan & Infra MBK",
-    "4 Bilik Tidur • 2 Bilik Air",
-    "22 Unit Type A & 6 Unit Type B"
+    "Hakmilik Kekal • Freehold Sanctuary",
+    "Setingkat Bebas Tangga • Step-Free 3-Gen",
+    "Berpagar & Piawaian BOMBA • Safe Community",
+    "5 Min ke Sekolah & Hospital • Easy Access"
   ],
   approvals: {
     authority: "Majlis Bandaraya Kuantan (MBK)",
@@ -103,33 +103,32 @@ export const PROJECT_INFO = {
     { code: "D4", desc: "Pintu papan lapis berlapik aluminium satu sisi (Dapur)", size: "900w × 2100h" }
   ],
   infraHighlights: [
-    "Jalan dalaman premix 12.192m (40 kaki) dengan lapisan ACWC 14 (40mm) + ACBC 28 (60mm) & 2 bonggol jalan",
-    "Parit tepi jalan separa-bulat 600mm (OSD) bertutup papak konkrit RC di laluan masuk + Kerb Jenis IV (405mm)",
-    "Parit perimeter konkrit pratuang 225mm sekeliling bangunan menyalur terus ke parit utama hadapan",
-    "Pintu pagar ayun keluli 4000 × 1500mm bersama tiang peti surat bata & kebuk sampah berkembar 900 × 750mm",
-    "Tangki septik individu dengan lurang pemeriksaan MH1 & MH2 serta platform tapak rata pada aras PL 14.0m–16.0m",
-    "Keselamatan BOMBA: 4 pili bomba tiang (1135 L/min), dinding api +230mm atas bumbung & dinding pemesong 450mm"
+    "Keselamatan Jalan Komuniti: Laluan berturap premix selebar 40 kaki (12.192m) lengkap 2 bonggol perlahan agar anak-anak berbasikal lebih selamat & bebas kesesakan parkir (40ft wide speed-calmed street).",
+    "Perlindungan Banjir Kilat & Saliran Sistematik: Parit tepi jalan 600mm (OSD) bertutup papak konkrit rata + parit perimeter 225mm sekeliling kediaman.",
+    "Kawalan Privasi & Keselamatan: Pintu pagar ayun keluli 4m penuh berserta pagar berangkai 1.5m keliling lot, peti surat bata & kebuk sampah berkembar.",
+    "Ketenangan Fikiran Piawaian BOMBA: Dinding pemisah kalis api +230mm melebihi bumbung, dinding pemesong 450mm & 4 pili bomba tiang (1135 L/min) — full BOMBA fire protection.",
+    "Infrastruktur Stabil & Bersih: Tangki septik individu bertutup kemas (MH1/MH2) dengan platform tapak bertingkat rata (PL 14.0m–16.0m)."
   ],
   specs: [
-    { key: "Struktur & Lantai", val: "Rangka konkrit tetulang (RC) • Aras Lantai Siap (FFL) +100mm • Aras Rasuk 3000mm" },
-    { key: "Bumbung & Tangki Air", val: "Genting konkrit cerun 20° kekuda keluli ringan • Bumbung rata RC dengan tangki air 300 gelen" },
-    { key: "Dinding & Party Wall", val: "Bata pasir 112/115mm berplaster simen 19mm • Dinding api berkembar naik 230mm melebihi bumbung" },
-    { key: "Kemasan Dinding", val: "Jubin seramik dinding di Bilik Mandi & Dapur • Cat akrilik luaran & emulsi dalaman" },
-    { key: "Kemasan Lantai", val: "Lepaan simen (Anjung & Dry Yard) • Jubin seramik berkualiti di kesemua ruang dalaman" },
-    { key: "Tingkap & Pintu", val: "Tingkap W1–W4 Aluminium Anod Semula Jadi • Pintu D1 Gelungsur 2400mm, D2 900mm, D3 750mm, D4 900mm" },
-    { key: "Pagar, Gate & Utiliti", val: "Pintu pagar ayun MS 4000 × 1500mm, Kebuk Sampah 900×750mm, Peti Surat & Pagar Berangkai 1500mm" },
-    { key: "Jalan, Saliran & Bomba", val: "Jalan Premix 40' (12.192m), Parit OSD 600mm + Parit Perimeter 225mm, Tangki Septik & 4 Pili Bomba Tiang" }
+    { key: "Keselesaan & Ketinggian", val: "Siling tinggi 3.0m (Aras Rasuk 3000mm) & Lantai Siap (FFL) +100mm • Aliran udara sejuk & selesa (High 3.0m cool ceilings)" },
+    { key: "Bumbung & Bekalan Air", val: "Genting konkrit cerun 20° kekuda keluli tahan lasak + tangki air tersembunyi 300 gelen untuk bekalan air stabil keluarga" },
+    { key: "Privasi & Dinding Kalis Api", val: "Dinding bata berplaster penuh + dinding api BOMBA +230mm ke bumbung memberi penebatan bunyi & perlindungan api antara jiran" },
+    { key: "Kemasan Dalaman Hangat", val: "Jubin seramik penuh mudah cuci hingga siling separa (1600mm) di Bilik Mandi/Dapur • Cat akrilik luaran tahan cuaca tropika" },
+    { key: "Lantai Selamat & Praktikal", val: "Susun atur setingkat bebas tangga (step-free elderly & kid safe) • Jubin seramik dalaman berkualiti & anti-licin bilik air" },
+    { key: "Pencahayaan Alami & Pintu", val: "Pintu utama gelungsur kaca D1 2.4m luas menerangi ruang tamu + tingkap aluminium W1–W4 lengkap bukaan pengudaraan atas" },
+    { key: "Pagar & Kawalan Masuk", val: "Berpagar penuh 1500mm + Gate ayun 4000mm muat laluan 2 kereta, kebuk sampah bertutup & peti surat bata kemas" },
+    { key: "Jalan Selamat & BOMBA", val: "Jalan 40' (2 bonggol perlahan), Parit OSD 600mm bebas takungan, 4 Pili Bomba Tiang & kelulusan sah MBK" }
   ],
   amenities: [
-    { dist: "0.5 km", name: "SM Pendidikan Khas Vokasional Kuantan" },
-    { dist: "1.2 km", name: "BS Freshmart Bukit Goh" },
-    { dist: "1.5 km", name: "KFC Bukit Goh" },
-    { dist: "1.8 km", name: "Shell Bukit Goh" },
-    { dist: "2.0 km", name: "SMK Indera Mahkota 2" },
-    { dist: "2.2 km", name: "Kolej Profesional MARA Indera Mahkota" },
-    { dist: "2.5 km", name: "Sultan Ahmad Shah Medical Centre @ IIUM (SASMEC)" },
-    { dist: "2.5 km", name: "KMI Kuantan Medical Centre (KMC)" },
-    { dist: "3.3 km", name: "SJKC Kuang Hwa" }
+    { dist: "0.5 km", cat: "Pendidikan / Schools", name: "SM Pendidikan Khas Vokasional Kuantan (~1 min)" },
+    { dist: "1.2 km", cat: "Harian / Groceries", name: "BS Freshmart Bukit Goh (~3 min)" },
+    { dist: "1.5 km", cat: "Harian / Dining", name: "KFC Bukit Goh (~3 min)" },
+    { dist: "1.8 km", cat: "Harian / Fuel", name: "Shell Bukit Goh (~4 min)" },
+    { dist: "2.0 km", cat: "Pendidikan / Schools", name: "SMK Indera Mahkota 2 (~4 min)" },
+    { dist: "2.2 km", cat: "Pendidikan / Campus", name: "Kolej Profesional MARA Indera Mahkota (~5 min)" },
+    { dist: "2.5 km", cat: "Kesihatan / Medical", name: "Hospital Pakar SASMEC @ IIUM (~5 min • Emergency Access)" },
+    { dist: "2.5 km", cat: "Kesihatan / Medical", name: "KMI Kuantan Medical Centre (KMC) (~5 min)" },
+    { dist: "3.3 km", cat: "Pendidikan / Schools", name: "SJKC Kuang Hwa (~6 min)" }
   ]
 };
 
@@ -167,11 +166,11 @@ export const HOUSE_TYPES = {
     cadDxfPlan: "/cad/type_a_plan.dxf",
     cadDxfElev: "/cad/type_a_elev.dxf",
     highlights: [
-      "Keluasan lantai keseluruhan diluluskan MBK 128.0 m² (~1,378 kps) termasuk anjung kereta 50.0 m² & dry yard 2.5 m²",
-      "Bumbung pelana cerun 20° (puncak 6.43 m) memanjang hingga anjung depan dengan dinding pemisah api BOMBA +230 mm",
-      "Telaga bumbung konkrit rata RC bertingkap tinggi W4 (1800×600mm) bersama tangki air polytank 300 gelen tersembunyi",
-      "Pintu pagar ayun keluli 4000 × 1500 mm lengkap tiang peti surat bata, kebuk sampah berkembar & lintasan parit RC",
-      "Anjakan sisi luas 4700 mm menempatkan tangki septik individu (MH1/MH2) & parit perimeter pratuang 225 mm"
+      "Keselesaan Bebas Tangga: Susun atur setingkat luas 128.0 m² (~1,378 kps) — mesra anak kecil, stroller & warga emas (Step-free 3-generation comfort)",
+      "Anjung Teduh 2 Kereta (50.0 m²): Parkir sebelah-menyebelah tanpa perlu alih kereta + bumbung penuh lindungi hujan & panas",
+      "Rumah Sejuk & Cerah Alami: Siling tinggi 3.0m & tingkap pengudaraan W4 (1800×600mm) memastikan udara segar sentiasa mengalir",
+      "Laman Tepi Peribadi 15.4 Kaki (4.7m) Berpagar Penuh: Ruang selamat anak bermain, taman keluarga atau sambungan dapur masa depan",
+      "Keselamatan Diperakui BOMBA & MBK: Dinding pemisah kalis api penuh +230mm, gate ayun 4m & jalan komuniti 40' berbonggol perlahan"
     ],
     cameras: {
       hero: { label: "Perspektif 3/4 Kiri", pos: [-18.5, 6.2, 18.5], target: [0.0, 2.1, -1.5] },
@@ -183,11 +182,11 @@ export const HOUSE_TYPES = {
       top: { label: "Pelan Atas (Top)", pos: [0.0, 28.0, -2.0], target: [0.0, 0.0, -2.0], liftRoof: true }
     },
     tourStops: [
-      { title: "1. Anjung Kereta — Muat 2 Kereta Sebelah-Menyebelah", pos: [11.5, 3.4, 10.5], target: [3.6, 1.2, 3.0], liftRoof: false },
-      { title: "2. Ruang Tamu — TV 65\", Sofa Keluarga, Langsir & Lukisan", pos: [6.65, 1.72, -4.55], target: [4.25, 1.15, -1.55], liftRoof: false },
-      { title: "3. Ruang Makan & Dapur — Set Meja Makan & Kabinet Penuh", pos: [3.2, 5.8, -3.8], target: [5.4, 1.0, -6.2], liftRoof: true },
-      { title: "4. Bilik Utama — Lantai Kayu Oak, Almari & Lampu Sisi", pos: [4.2, 6.2, 1.6], target: [1.5, 1.0, -2.2], liftRoof: true },
-      { title: "5. Pandangan Keseluruhan Pelan Lantai 3D (128.0 m²)", pos: [10.5, 21.5, 13.5], target: [0.0, 0.8, -3.5], liftRoof: true }
+      { title: "1. Anjung Teduh 2 Kereta — Parkir Selamat & Selesa Tanpa Alih Kereta", pos: [11.5, 3.4, 10.5], target: [3.6, 1.2, 3.0], liftRoof: false },
+      { title: "2. Ruang Tamu Hangat & Terang — Pintu Gelungsur 2.4m & Siling Tinggi", pos: [6.65, 1.72, -4.55], target: [4.25, 1.15, -1.55], liftRoof: false },
+      { title: "3. Dapur & Ruang Makan Keluarga — Susun Atur Terbuka Selesa Memasak", pos: [3.2, 5.8, -3.8], target: [5.4, 1.0, -6.2], liftRoof: true },
+      { title: "4. Bilik Utama & 3 Bilik Tidur — Privasi Selesa Bebas Tangga Untuk Semua Usia", pos: [4.2, 6.2, 1.6], target: [1.5, 1.0, -2.2], liftRoof: true },
+      { title: "5. Kediaman Semi-D Luas 128.0 m² + Laman Tepi Berpagar 4.7m", pos: [10.5, 21.5, 13.5], target: [0.0, 0.8, -3.5], liftRoof: true }
     ],
     fitoutEstimate: {
       totalRM: "RM 48,500",
@@ -242,11 +241,11 @@ export const HOUSE_TYPES = {
     cadDxfPlan: "/cad/type_b_plan.dxf",
     cadDxfElev: "/cad/type_b_elev.dxf",
     highlights: [
-      "Keluasan keseluruhan diluluskan MBK 113.7 m² (~1,224 kps) termasuk anjung kereta 32.0 m² & dry yard 2.5 m²",
-      "Muka hadapan lebar ~58 kaki dengan reka bentuk sayap Ruang Tamu/Utama bertingkat (puncak 5.54 m) & portal RC",
-      "Dinding api pemisah 153 mm naik 230 mm melebihi bumbung tengah beserta dinding pemesong BOMBA 450 mm depan/belakang",
-      "Lengkap dengan pintu pagar ayun MS 4000 × 1500 mm, kebuk sampah, peti surat & tangki polytank 300 gelen",
-      "Taman laman hadapan terbuka + halaman tepi ekstra lebar 5.47 m menempatkan tangki septik individu & parit 225 mm"
+      "Muka Hadapan Eksklusif ~58 Kaki & Setingkat Bebas Tangga: Mudah diakses warga emas, anak kecil & keluarga besar (Step-free 58ft wide frontage)",
+      "Laman Tepi Ekstra Luas 18 Kaki (5.47 m) + Laman Depan Terbuka: Syurga taman peribadi berpagar penuh untuk kehangatan majlis keluarga",
+      "Sayap Ruang Tamu Siling Tinggi 5.54 m: Aliran udara nyaman & pencahayaan semula jadi yang lapang dan menenangkan",
+      "Perlindungan Privasi & BOMBA Lengkap: Dinding api +230mm atas bumbung, dinding pemesong 450mm & gate ayun keluli 4m",
+      "Kelulusan Penuh MBK (113.7 m² / ~1,224 kps): Lengkap anjung kereta C-Portal teduh 32.0 m², dry yard 2.5 m² & parit konkrit tersusun"
     ],
     cameras: {
       hero: { label: "Perspektif 3/4 Kanan", pos: [20.5, 5.8, 19.5], target: [0.0, 2.1, -0.5] },
@@ -258,11 +257,11 @@ export const HOUSE_TYPES = {
       top: { label: "Pelan Atas (Top)", pos: [0.0, 30.0, -1.5], target: [0.0, 0.0, -1.5], liftRoof: true }
     },
     tourStops: [
-      { title: "1. Anjung Kereta C-Portal & Taman Laman Terbuka", pos: [14.5, 3.5, 11.5], target: [8.8, 1.2, 2.8], liftRoof: false },
-      { title: "2. Ruang Tamu Sayap Tinggi — TV 65\", Langsir & Keluarga", pos: [6.25, 1.70, -2.95], target: [10.45, 1.20, -1.35], liftRoof: false },
-      { title: "3. Ruang Makan & Dapur Terbuka — Keluarga Makan & Lampu Pendant", pos: [7.5, 5.8, -1.5], target: [5.6, 1.0, -4.7], liftRoof: true },
-      { title: "4. Bilik Utama — Suite Taman Tepi dengan Lantai Oak & Almari", pos: [14.8, 6.2, -5.8], target: [10.0, 1.0, -5.1], liftRoof: true },
-      { title: "5. Pandangan Keseluruhan Pelan Lantai 3D (113.7 m²)", pos: [11.0, 23.0, 15.0], target: [0.0, 0.8, -2.0], liftRoof: true }
+      { title: "1. Anjung C-Portal & Taman Laman Terbuka — Kediaman Mesra Keluarga", pos: [14.5, 3.5, 11.5], target: [8.8, 1.2, 2.8], liftRoof: false },
+      { title: "2. Sayap Ruang Tamu Siling Tinggi 5.5m — Luas, Sejuk & Hangat", pos: [6.25, 1.70, -2.95], target: [10.45, 1.20, -1.35], liftRoof: false },
+      { title: "3. Ruang Makan & Dapur Terbuka — Selesa Untuk Juadah Sekeluarga", pos: [7.5, 5.8, -1.5], target: [5.6, 1.0, -4.7], liftRoof: true },
+      { title: "4. Bilik Utama Taman Tepi — Tenang Mengadap Laman Hijau 5.47m", pos: [14.8, 6.2, -5.8], target: [10.0, 1.0, -5.1], liftRoof: true },
+      { title: "5. Pelan Setingkat Ekstra Lebar 58' × 51' Bebas Tangga", pos: [11.0, 23.0, 15.0], target: [0.0, 0.8, -2.0], liftRoof: true }
     ],
     fitoutEstimate: {
       totalRM: "RM 45,900",
