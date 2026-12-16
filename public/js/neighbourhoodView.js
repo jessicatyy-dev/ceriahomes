@@ -152,7 +152,7 @@ export function RadarMap10Km({
                 text-anchor="middle"
                 fill="#f3e4bc"
                 font-size="9.5"
-                font-family="JetBrains Mono, monospace"
+                font-family="Plus Jakarta Sans, sans-serif"
                 font-weight="700"
               >
                 ${rg.label}
@@ -195,10 +195,10 @@ export function RadarMap10Km({
         })}
 
         <!-- Cardinal compass rim badges cleanly outside circle rim -->
-        <text x=${cx} y="29" text-anchor="middle" fill="#dec078" font-size="11" font-weight="800">U • UTARA</text>
-        <text x="552" y=${cy + 4} text-anchor="end" fill="#dec078" font-size="10.5" font-weight="800">TIMUR</text>
-        <text x=${cx} y="537" text-anchor="middle" fill="#dec078" font-size="11" font-weight="800">S • SELATAN</text>
-        <text x="8" y=${cy + 4} text-anchor="start" fill="#dec078" font-size="10.5" font-weight="800">BARAT</text>
+        <text x=${cx} y="29" text-anchor="middle" fill="#dec078" font-size="11" font-weight="800" font-family="Plus Jakarta Sans, sans-serif">U • UTARA</text>
+        <text x="552" y=${cy + 4} text-anchor="end" fill="#dec078" font-size="10.5" font-weight="800" font-family="Plus Jakarta Sans, sans-serif">TIMUR</text>
+        <text x=${cx} y="537" text-anchor="middle" fill="#dec078" font-size="11" font-weight="800" font-family="Plus Jakarta Sans, sans-serif">S • SELATAN</text>
+        <text x="8" y=${cy + 4} text-anchor="start" fill="#dec078" font-size="10.5" font-weight="800" font-family="Plus Jakarta Sans, sans-serif">BARAT</text>
 
         <!-- Active sightline beam to selected landmark -->
         ${selectedNode && (selectedNode.x !== cx || selectedNode.y !== cy)

@@ -241,7 +241,7 @@ export function buildProceduralAerialEquirectTexture() {
     ctx.lineTo(w, ry);
     ctx.stroke();
     ctx.setLineDash([]);
-    ctx.font = "bold 20px sans-serif";
+    ctx.font = "bold 20px 'Plus Jakarta Sans', sans-serif";
     ctx.fillStyle = "rgba(255, 244, 214, 0.58)";
     for (const azMark of [0, 90, 180, -90]) {
       drawWrapped(w, (ox) => {
@@ -283,7 +283,7 @@ export function buildProceduralAerialEquirectTexture() {
     ctx.fillStyle = isTypeBUpper ? "#7c3c31" : "#6b382e";
     ctx.fillRect(ux - 54, pitchToY(-52, h), isTypeBUpper ? 126 : 108, 72);
     ctx.fillStyle = isTypeBUpper ? "#facc15" : "rgba(255, 255, 255, 0.65)";
-    ctx.font = "bold 20px sans-serif";
+    ctx.font = "bold 20px 'Plus Jakarta Sans', sans-serif";
     ctx.fillText(isTypeBUpper ? "JENIS B" : "JENIS A", ux - 36, pitchToY(-52, h) + 42);
 
     // Lower row
@@ -295,7 +295,7 @@ export function buildProceduralAerialEquirectTexture() {
   }
 
   // Site badge repeated cleanly around nadir ring
-  ctx.font = "bold 26px sans-serif";
+  ctx.font = "bold 26px 'Plus Jakarta Sans', sans-serif";
   ctx.fillStyle = "rgba(255, 240, 198, 0.9)";
   for (const azSite of [-90, 0, 90, 180]) {
     drawWrapped(w, (ox) => {
@@ -328,7 +328,7 @@ export function buildProceduralAerialEquirectTexture() {
     [-90, "BARAT (W) • Sg. Lembing"],
     [-45, "BARAT LAUT (NW) • Tol LPT1"]
   ];
-  ctx.font = "bold 24px sans-serif";
+  ctx.font = "bold 24px 'Plus Jakarta Sans', sans-serif";
   for (const [deg, txt] of compassDirs) {
     const cx = azToX(deg, w);
     const tw = ctx.measureText(txt).width;

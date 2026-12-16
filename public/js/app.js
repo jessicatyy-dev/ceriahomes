@@ -1549,7 +1549,7 @@ function App() {
                 </div>
                 <div className="metric-card">
                   <label>Binaan Utama</label>
-                  <strong className="mono" style=${{ fontSize: "0.75rem" }}>${house.buildingFootprint}</strong>
+                  <strong className="mono">${house.buildingFootprint}</strong>
                 </div>
                 <div className="metric-card">
                   <label>Kelulusan Pelan</label>
@@ -1811,18 +1811,14 @@ function App() {
       <section className="content-band">
         <div className="emerald-hero-banner">
           <div>
-            <div style=${{ fontSize: "0.75rem", letterSpacing: "0.14em", textTransform: "uppercase", color: "#f3e4bc", marginBottom: "6px", fontWeight: 700 }}>
+            <div className="emerald-hero-eyebrow">
               Hakmilik Kekal • Setingkat Bebas Tangga • Berpagar & Kalis Api BOMBA • 5 Minit ke Hospital
             </div>
-            <h2 className="serif"><em>${PROJECT_INFO.tagline}</em></h2>
+            <h2>${PROJECT_INFO.tagline}</h2>
             <p>${PROJECT_INFO.description}</p>
-            <div style=${{ display: "flex", flexWrap: "wrap", gap: "8px" }}>
+            <div className="hero-badges">
               ${PROJECT_INFO.summaryBadges.map(
-                (b) => html`
-                  <span key=${b} style=${{ background: "rgba(255,255,255,0.12)", border: "1px solid rgba(222,192,120,0.35)", padding: "6px 12px", borderRadius: "999px", fontSize: "0.78rem", fontWeight: 600 }}>
-                    ${b}
-                  </span>
-                `
+                (b) => html`<span key=${b} className="hero-pill-badge">${b}</span>`
               )}
             </div>
           </div>
@@ -1831,15 +1827,15 @@ function App() {
               <span>Jenis A (22 Unit) • Lulus MBK ${HOUSE_TYPES.typeA.builtUpM2}</span>
               <strong className="mono">40' × 70'</strong>
             </div>
-            <div style=${{ height: "1px", background: "rgba(222,192,120,0.28)" }}></div>
+            <div className="lot-stat-divider"></div>
             <div className="lot-stat-row">
               <span>Jenis B (6 Unit) • Lulus MBK ${HOUSE_TYPES.typeB.builtUpM2}</span>
               <strong className="mono">54'–58' × 51'</strong>
             </div>
-            <div style=${{ height: "1px", background: "rgba(222,192,120,0.28)" }}></div>
+            <div className="lot-stat-divider"></div>
             <div className="lot-stat-row">
               <span>No. Permit Pelan Bangunan</span>
-              <strong className="mono" style=${{ fontSize: "0.78rem" }}>${PROJECT_INFO.approvals.buildingPlanRef}</strong>
+              <strong className="stat-ref mono">${PROJECT_INFO.approvals.buildingPlanRef}</strong>
             </div>
           </div>
         </div>
@@ -1851,7 +1847,7 @@ function App() {
               <div className="eyebrow">Galeri Ilustrasi Seni Bina (6 Sudut Rasmi)</div>
               <h2 className="section-title">Visual Perspektif Jenis A & Jenis B</h2>
             </div>
-            <div style=${{ fontSize: "0.84rem", color: "#66736c" }}>
+            <div className="section-sub">
               Pilih mana-mana sudut ilustrasi untuk membuka model 3D pada perspektif tersebut
             </div>
           </div>
@@ -2006,15 +2002,15 @@ function App() {
             <div className="surface-card" style=${{ display: "flex", flexDirection: "column", justifyContent: "space-between" }}>
               <div>
                 <h3 style=${{ marginTop: 0, color: "#163c2b" }}>Ciri Utama ${house.label}</h3>
-                <ul style=${{ paddingLeft: "18px", lineHeight: 1.75, color: "#3d4843", fontSize: "0.92rem" }}>
+                <ul style=${{ paddingLeft: "18px", lineHeight: 1.68, color: "#3d4843", fontSize: "0.88rem" }}>
                   ${house.highlights.map((h) => html`<li key=${h}>${h}</li>`)}
                 </ul>
 
-                <div style=${{ marginTop: "18px", padding: "14px", borderRadius: "12px", background: "#f9f7f2", border: "1px solid #e5dfd2" }}>
-                  <div style=${{ fontSize: "0.75rem", fontWeight: 800, textTransform: "uppercase", color: "#296b4d", marginBottom: "8px" }}>
+                <div style=${{ marginTop: "18px", padding: "14px 16px", borderRadius: "12px", background: "#f9f7f2", border: "1px solid #e5dfd2" }}>
+                  <div style=${{ fontSize: "0.75rem", fontWeight: 800, letterSpacing: "0.06em", textTransform: "uppercase", color: "#296b4d", marginBottom: "8px" }}>
                     Ringkasan Ukuran & Ketinggian Rasmi (MBK)
                   </div>
-                  <div style=${{ fontSize: "0.86rem", display: "grid", gap: "6px" }}>
+                  <div style=${{ fontSize: "0.88rem", lineHeight: 1.5, display: "grid", gap: "6px" }}>
                     <div><strong>Luas Lulus (Jadual MBK):</strong> <span className="mono">${house.builtUpM2} (${house.builtUpSqft})</span></div>
                     <div><strong>Tapak Binaan:</strong> <span className="mono">${house.buildingFootprint}</span></div>
                     <div><strong>Ketinggian Aras:</strong> <span className="mono">${house.roofHeights}</span></div>
@@ -2059,7 +2055,7 @@ function App() {
             <div className="eyebrow">${ACTIVE_BRAND.masterplanTitle || "Peta Interaktif Unit & Semakan Pembiayaan"}</div>
             <h2 className="section-title">${ACTIVE_BRAND.masterplanSubtitle || "Pilih Plot Lot & Kira Ansuran Pembiayaan"}</h2>
           </div>
-          <div style=${{ fontSize: "0.82rem", color: "#66736c" }}>
+          <div className="section-sub">
             ${ACTIVE_BRAND.masterplanNote || "Klik mana-mana plot untuk terus lihat model 3D unit tersebut"}
           </div>
         </div>
@@ -2152,13 +2148,13 @@ function App() {
               ? html`
                   <div className="lot-detail-box">
                     <div>
-                      <div style=${{ fontSize: "0.72rem", fontWeight: 800, color: "#296b4d", textTransform: "uppercase" }}>
+                      <div style=${{ fontSize: "0.75rem", fontWeight: 800, letterSpacing: "0.04em", color: "#296b4d", textTransform: "uppercase" }}>
                         Unit Pilihan: ${selectedLot.code} • <span className="mono">${selectedLot.pt}</span>
                       </div>
-                      <strong style=${{ fontSize: "1rem", color: "#0d261b" }}>
+                      <strong style=${{ fontSize: "1.02rem", color: "#0d261b" }}>
                         ${selectedLot.typeId === "typeA" ? "Rumah Berkembar Jenis A (40' × 70' • 128.0 m²)" : "Rumah Berkembar Jenis B (54'–58' × 51' • 113.7 m²)"}
                       </strong>
-                      <div style=${{ fontSize: "0.8rem", color: "#4f5c55", marginTop: "2px" }}>
+                      <div style=${{ fontSize: "0.82rem", color: "#4f5c55", marginTop: "2px" }}>
                         ${selectedLot.lotTag} • Hakmilik Kekal
                       </div>
                     </div>
@@ -2178,10 +2174,10 @@ function App() {
           <!-- Right: Malaysian LPPSA / Bank / SJKP Calculator -->
           ${FEATURE_FLAGS.enableLoanCalculator ? html`<div className="loan-card">
             <div>
-              <div style=${{ fontSize: "0.72rem", fontWeight: 800, letterSpacing: "0.1em", color: "#dec078", textTransform: "uppercase", marginBottom: "4px" }}>
+              <div style=${{ fontSize: "0.75rem", fontWeight: 800, letterSpacing: "0.1em", color: "#dec078", textTransform: "uppercase", marginBottom: "4px" }}>
                 Kalkulator Pembiayaan Malaysia
               </div>
-              <h3 style=${{ margin: "0 0 10px", fontSize: "1.18rem" }}>Semak Ansuran LPPSA, Bank & Skim SJKP</h3>
+              <h3 style=${{ margin: "0 0 10px" }}>Semak Ansuran LPPSA, Bank & Skim SJKP</h3>
 
               <div className="loan-mode-tabs">
                 ${Object.values(LOAN_PRESETS).map(
@@ -2197,7 +2193,7 @@ function App() {
                   `
                 )}
               </div>
-              <p style=${{ fontSize: "0.73rem", color: "rgba(255,255,255,0.76)", margin: "7px 0 12px", lineHeight: 1.4 }}>
+              <p style=${{ fontSize: "0.8rem", color: "rgba(255,255,255,0.8)", margin: "7px 0 12px", lineHeight: 1.48 }}>
                 ${loanSummary.preset.note}
               </p>
 
@@ -2274,7 +2270,7 @@ function App() {
                 </div>
               </div>
 
-              <div style=${{ display: "flex", gap: "14px", flexWrap: "wrap", marginTop: "10px", fontSize: "0.74rem", color: "#f3e4bc" }}>
+              <div style=${{ display: "flex", gap: "14px", flexWrap: "wrap", marginTop: "10px", fontSize: "0.78rem", color: "#f3e4bc" }}>
                 <label style=${{ display: "inline-flex", alignItems: "center", gap: "6px", cursor: "pointer" }}>
                   <input type="checkbox" checked=${bumiDiscount} onChange=${(e) => setBumiDiscount(e.target.checked)} />
                   Diskaun Lot Bumi (7%)
@@ -2289,10 +2285,10 @@ function App() {
             <div className="loan-result-box">
               <div style=${{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", gap: "10px", flexWrap: "wrap" }}>
                 <div>
-                  <div style=${{ fontSize: "0.72rem", color: "#f3e4bc" }}>Anggaran Ansuran Bulanan</div>
-                  <div className="loan-monthly-big mono">${formatRM(loanSummary.monthlyCombinedRM)} <small style=${{ fontSize: "0.76rem", fontWeight: 500 }}>/bln</small></div>
+                  <div style=${{ fontSize: "0.75rem", fontWeight: 600, color: "#f3e4bc" }}>Anggaran Ansuran Bulanan</div>
+                  <div className="loan-monthly-big mono">${formatRM(loanSummary.monthlyCombinedRM)} <small style=${{ fontSize: "0.84rem", fontWeight: 600 }}>/bln</small></div>
                 </div>
-                <div style=${{ textAlign: "right", fontSize: "0.74rem" }}>
+                <div style=${{ textAlign: "right", fontSize: "0.78rem", lineHeight: 1.45 }}>
                   <div>Harga Bersih: <strong className="mono">${formatRM(loanSummary.netHousePrice)}</strong></div>
                   <div>Deposit: <strong className="mono">${formatRM(loanSummary.depositRM)}</strong></div>
                 </div>
@@ -2301,7 +2297,7 @@ function App() {
               <div className="dsr-bar">
                 <div className=${`dsr-fill ${loanSummary.dsrStatus.cls}`} style=${{ width: `${Math.min(100, loanSummary.dsrPct)}%` }}></div>
               </div>
-              <div style=${{ display: "flex", justifyContent: "space-between", fontSize: "0.72rem" }}>
+              <div style=${{ display: "flex", justifyContent: "space-between", fontSize: "0.76rem" }}>
                 <span>Nisbah Ansuran / Gaji (DSR): <strong className="mono">${loanSummary.dsrPct}%</strong></span>
                 <span style=${{ fontWeight: 700, color: "#f3e4bc" }}>${loanSummary.dsrStatus.label}</span>
               </div>
@@ -2315,7 +2311,7 @@ function App() {
                 Hantar Kiraan WhatsApp →
               </a>
             </div>
-            <div style=${{ fontSize: "0.72rem", color: "rgba(255,255,255,0.74)", lineHeight: 1.45, marginTop: "8px" }}>
+            <div style=${{ fontSize: "0.76rem", color: "rgba(255,255,255,0.78)", lineHeight: 1.5, marginTop: "8px" }}>
               Penafian Pemasaran: Status plot lot, harga rujukan & kiraan ansuran LPPSA/Bank adalah simulasi indikatif semata-mata dan tidak membentuk sebarang tawaran kontrak.
             </div>
           </div>` : null}
@@ -2356,7 +2352,7 @@ function App() {
             <div style=${{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: "10px", flexWrap: "wrap", marginBottom: "8px" }}>
               <div>
                 <h3 style=${{ margin: 0, color: "#163c2b" }}>Pelan Tapak & Infrastruktur Lulus MBK</h3>
-                <p style=${{ fontSize: "0.84rem", color: "#66736c", margin: "4px 0 0" }}>
+                <p style=${{ fontSize: "0.88rem", color: "#66736c", margin: "4px 0 0" }}>
                   Lot PT 156924 – Lot PT 156951 • No. Lulus Infra: ${PROJECT_INFO.approvals.infraPlanRef}
                 </p>
               </div>
@@ -2396,7 +2392,7 @@ function App() {
                 (am) => html`
                   <div key=${am.name} className="amenity-row">
                     <span className="amenity-dist">${am.dist}</span>
-                    <span style=${{ fontSize: "0.86rem", fontWeight: 600 }}>
+                    <span style=${{ fontSize: "0.88rem", fontWeight: 600 }}>
                       ${am.cat ? html`<small style=${{ color: "#296b4d", fontWeight: 800, marginRight: "6px" }}>[${am.cat}]</small>` : null}${am.name}
                     </span>
                   </div>
@@ -2411,7 +2407,7 @@ function App() {
           <div className="nh-hub-header">
             <div>
               <div className="eyebrow">Penjelajah Kejiranan Mesra Pembeli • Radius 10 km Sekitar Tapak</div>
-              <h3 style=${{ margin: 0, color: "#163c2b", fontSize: "1.35rem" }}>
+              <h3 style=${{ margin: 0, color: "#163c2b" }}>
                 Hospital, Sekolah, Masjid & Tokong, ECRL KotaSAS, LPT1 & Pasar Raya Sekitar
               </h3>
             </div>
@@ -2593,14 +2589,14 @@ function App() {
       <footer id="contact" className="footer-band">
         <div className="footer-inner">
           <div>
-            <div style=${{ color: "#dec078", fontWeight: 800, fontSize: "0.75rem", letterSpacing: "0.14em", textTransform: "uppercase", marginBottom: "8px" }}>
+            <div className="footer-eyebrow">
               Pemaju Perumahan Berdaftar
             </div>
-            <h2 style=${{ margin: "0 0 6px", fontSize: "1.9rem" }}>${PROJECT_INFO.developer}</h2>
-            <div className="mono" style=${{ color: "#f3e4bc", fontSize: "0.85rem", marginBottom: "14px" }}>
+            <h2 className="footer-brand-title">${PROJECT_INFO.developer}</h2>
+            <div className="footer-reg-no mono">
               No. Pendaftaran Syarikat: ${PROJECT_INFO.regNo}
             </div>
-            <p style=${{ color: "rgba(255,255,255,0.8)", lineHeight: 1.6, margin: "0 0 18px" }}>
+            <p className="footer-address">
               ${PROJECT_INFO.location}
             </p>
             <div style=${{ fontWeight: 700, fontSize: "0.9rem", color: "#f3e4bc" }}>
@@ -2620,7 +2616,7 @@ function App() {
 
           <form className="inquiry-form" onSubmit=${handleInquirySubmit}>
             <h3 style=${{ margin: "0 0 4px", color: "#dec078" }}>Tempah Lawatan Tapak / Hantar Sebut Harga 5D</h3>
-            <p style=${{ margin: "0 0 6px", fontSize: "0.8rem", color: "rgba(255,255,255,0.75)" }}>
+            <p style=${{ margin: "0 0 6px", fontSize: "0.84rem", color: "rgba(255,255,255,0.78)" }}>
               Konfigurasi dalaman anda (${activeTheme.label} • ${boqSummary.totalFormatted}) akan dilampirkan terus bersama pertanyaan ini.
             </p>
             <div className="form-row">
@@ -2689,7 +2685,7 @@ function App() {
                   Imbas kod QR ini untuk membuka konfigurasi <strong>${house.label} • ${activeTheme.label}</strong> terus di telefon pintar anda:
                 </p>
                 <div className="qr-svg-wrap" dangerouslySetInnerHTML=${{ __html: qrSvgHtml }}></div>
-                <div className="mono" style=${{ fontSize: "0.68rem", color: "#4f5c55", wordBreak: "break-all", marginBottom: "14px" }}>
+                <div className="mono" style=${{ fontSize: "0.76rem", color: "#4f5c55", wordBreak: "break-all", marginBottom: "14px" }}>
                   ${qrTargetUrl}
                 </div>
                 <div style=${{ display: "flex", gap: "8px", justifyContent: "center" }}>
