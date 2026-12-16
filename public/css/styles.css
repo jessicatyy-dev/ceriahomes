@@ -2990,46 +2990,46 @@ body.hud-hidden {
 .legal-notice-card {
   background: rgba(255, 255, 255, 0.04);
   border: 1px solid rgba(222, 192, 120, 0.24);
-  border-radius: 12px;
-  padding: 16px 18px;
+  border-radius: 10px;
+  padding: 12px 15px;
 }
 
 .legal-notice-head {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 10px;
-  margin-bottom: 8px;
+  gap: 8px;
+  margin-bottom: 6px;
 }
 
 .legal-pill {
   display: inline-block;
-  padding: 3px 9px;
+  padding: 2px 8px;
   border-radius: 999px;
   background: rgba(222, 192, 120, 0.16);
   border: 1px solid rgba(222, 192, 120, 0.45);
   color: var(--gold-200);
-  font-size: 0.72rem;
+  font-size: 0.58rem;
   font-weight: 800;
   letter-spacing: 0.05em;
   text-transform: uppercase;
 }
 
 .legal-notice-head strong {
-  font-size: 0.86rem;
+  font-size: 0.68rem;
   color: var(--gold-400);
 }
 
 .legal-impression-lead {
-  margin: 0 0 8px;
-  font-size: 0.8rem;
+  margin: 0 0 6px;
+  font-size: 0.58rem;
   line-height: 1.55;
   color: #f3e4bc;
 }
 
 .legal-statutory-p {
-  margin: 0 0 8px;
-  font-size: 0.76rem;
-  line-height: 1.62;
+  margin: 0 0 6px;
+  font-size: 0.54rem;
+  line-height: 1.58;
   color: rgba(255, 255, 255, 0.78);
 }
