@@ -12,11 +12,23 @@ import {
   LOAN_DEFAULT_REF_PRICES,
   MASTERPLAN_LOTS,
   WALK_WAYPOINTS,
-  AERIAL_360_DATA
+  AERIAL_360_DATA,
+  AERIAL_360_CATEGORIES
 } from "./projectData.js";
 import { HouseViewer3D } from "./viewer3d.js";
+
+const AERIAL_CAT_META = Object.fromEntries(AERIAL_360_CATEGORIES.map((c) => [c.id, c]));
+
+function formatCompassHeading(deg = 0) {
+  const dirs = ["U", "TL", "T", "TG", "S", "BD", "B", "BL"];
+  const norm = ((Math.round(deg) % 360) + 360) % 360;
+  const idx = Math.round(norm / 45) % 8;
+  return `${String(norm).padStart(3, "0")}° ${dirs[idx]}`;
+}
 import { qrSvgMarkup } from "./qrSvg.js";
+import { getLegalCopy } from "./legalNotice.js";
 import { recordWalkthroughReel } from "./reelRecorder.js";
+import { CategoryFilterBar, RadarMap10Km, LandmarkCardsGrid } from "./neighbourhoodView.js";
 
 const ACTIVE_BRAND = BRAND_CONFIG || {};
 const FEATURE_FLAGS = {
@@ -85,15 +97,15 @@ function groupPairs(lots) {
 }
 
 const DEFAULT_LAYERS = [
-  { key: "Roof_Assembly", label: "Bumbung Genting 20°, Kipas & Tangki Polytank", defaultOn: true },
+  { key: "Roof_Assembly", label: "Bumbung Genting 20°, Kipas & Tangki Air", defaultOn: true },
   { key: "CarPorch_Structure", label: "Struktur & Tiang RC Anjung Kereta", defaultOn: true },
   { key: "CarPorch_Vehicles", label: "Simulasi Parkir Kereta & Landskap Laman", defaultOn: true },
-  { key: "Interior_Lifestyle", label: "Pakej ID: Langsir, Lukisan, TV, Lampu & Manusia", defaultOn: true },
+  { key: "Interior_Lifestyle", label: "Hiasan Dalaman: Langsir, Lukisan, TV, Lampu & Penghuni", defaultOn: true },
   { key: "Interior_Furniture", label: "Susun Atur Perabot & Kelengkapan Bilik", defaultOn: true },
   { key: "Exterior_Shell", label: "Dinding Luar & Dinding Api BOMBA (450mm)", defaultOn: true },
   { key: "Interior_Partitions", label: "Dinding Dalaman Bilik (Aras Rasuk 3.0m)", defaultOn: true },
   { key: "Doors_And_Windows", label: "Tingkap W1–W4 & Pintu D1–D4 (Jadual MBK)", defaultOn: true },
-  { key: "Fencing_And_Gate", label: "Pagar 1500mm, Gate Ayun 4m, Peti Surat & Kebuk Sampah", defaultOn: true },
+  { key: "Fencing_And_Gate", label: "Pagar 1500mm, Pintu Pagar Ayun 4m, Peti Surat & Kebuk Sampah", defaultOn: true },
   { key: "Site_And_Ground", label: "Tapak, Jalan 40', Parit OSD 600mm, Septik & Bomba", defaultOn: true }
 ];
 
@@ -169,7 +181,7 @@ function VirtualJoystick({ onMove }) {
           }}
         ></div>
       </div>
-      <div className="walk-joystick-label">Kayu Gerak / WASD</div>
+      <div className="walk-joystick-label">Kawalan Arah / WASD</div>
     </div>
   `;
 }
@@ -178,6 +190,7 @@ function App() {
   const init = useRef(getInitialParams());
   const [selectedType, setSelectedType] = useState(init.current.t);
   const house = HOUSE_TYPES[selectedType];
+  const legalCopy = useMemo(() => getLegalCopy(PROJECT_INFO), []);
 
   const viewportRef = useRef(null);
   const viewerRef = useRef(null);
@@ -218,8 +231,22 @@ function App() {
   });
   const [walkMode, setWalkMode] = useState(init.current.v === "walk" || init.current.v === "walk_bed4");
   const [aerialMode, setAerialMode] = useState(init.current.v === "aerial");
+  const [aerialViewStyle, setAerialViewStyle] = useState("globe");
+  const [aerialCat, setAerialCat] = useState("semua");
   const [selectedAerialSpot, setSelectedAerialSpot] = useState(AERIAL_360_DATA.hotspots[0]);
   const [aerialCustomLoaded, setAerialCustomLoaded] = useState(false);
+  const [siteExplorerView, setSiteExplorerView] = useState("radar");
+
+  const aerialCatRef = useRef("semua");
+  aerialCatRef.current = aerialCat;
+  const aerialCompassRef = useRef(null);
+  const filteredAerialSpots = useMemo(
+    () =>
+      aerialCat === "semua"
+        ? AERIAL_360_DATA.hotspots
+        : AERIAL_360_DATA.hotspots.filter((s) => s.cat === aerialCat),
+    [aerialCat]
+  );
 
   // Kiosk Sales Gallery Mode, QR Mobile Handoff & 16:9 / 9:16 Reel Recorder states
   const [kioskMode, setKioskMode] = useState(init.current.kiosk && FEATURE_FLAGS.enableKioskMode);
@@ -247,7 +274,7 @@ function App() {
   );
 
   // Inquiry form state
-  const [formState, setFormState] = useState({ name: "", phone: "", unitType: "Type A (40' x 70')", message: "" });
+  const [formState, setFormState] = useState({ name: "", phone: "", unitType: "Jenis A (40' x 70')", message: "" });
   const [submitStatus, setSubmitStatus] = useState(null);
 
   // Update projected pins directly via DOM refs to avoid 60fps React re-renders
@@ -274,7 +301,7 @@ function App() {
       const match = FITOUT_PACKAGES_5D.every((p) => !!pkgState[p.id] === !!t.pkgMap[p.id]);
       if (match) return t;
     }
-    return { id: "custom", label: "Kustom", badge: "Pilihan BoQ" };
+    return { id: "custom", label: "Pilihan Sendiri", badge: "Pilihan Tersuai" };
   }, [pkgState]);
 
   const loanSummary = useMemo(() => {
@@ -365,16 +392,32 @@ function App() {
           }
         }
       },
-      onAerialHotspotsProject: (projected) => {
+      onAerialHotspotsProject: (projected, yawDeg) => {
+        if (aerialCompassRef.current && typeof yawDeg === "number") {
+          aerialCompassRef.current.textContent = formatCompassHeading(yawDeg);
+        }
+        const activeCat = aerialCatRef.current;
+        const placed = [];
         for (const p of projected) {
           const el = aerialPinElsRef.current[p.id];
           if (!el) continue;
-          if (!p.visible) {
+          const catMatch = activeCat === "semua" || p.cat === activeCat;
+          if (!p.visible || !catMatch) {
             el.style.display = "none";
           } else {
+            let px = p.x;
+            let py = p.y;
+            for (let pass = 0; pass < 4; pass++) {
+              const hit = placed.find(
+                (b) => Math.abs(px - b.x) < 200 && Math.abs(py - b.y) < 29
+              );
+              if (!hit) break;
+              py = hit.y - 30;
+            }
+            placed.push({ x: px, y: py });
             el.style.display = "inline-flex";
-            el.style.left = `${p.x}px`;
-            el.style.top = `${p.y}px`;
+            el.style.left = `${px}px`;
+            el.style.top = `${py}px`;
           }
         }
       }
@@ -463,6 +506,12 @@ function App() {
   useEffect(() => {
     viewerRef.current?.setFitoutPackages(pkgState);
   }, [pkgState]);
+
+  useEffect(() => {
+    if (aerialMode && viewerRef.current) {
+      viewerRef.current._updateAerialPins?.();
+    }
+  }, [aerialMode, aerialCat]);
 
   const handleBuyerMode = (mode) => {
     setBuyerMode(mode);
@@ -555,11 +604,45 @@ function App() {
       setMeasureMode(false);
       v.setMeasureMode(false);
       v.setAerialMode(true);
+      v.resetAerialView?.();
+      setAerialViewStyle("globe");
+      setAerialCat("semua");
+      aerialCatRef.current = "semua";
       setSelectedAerialSpot(AERIAL_360_DATA.hotspots[0]);
     } else {
       v.setAerialMode(false);
+      setAerialViewStyle("globe");
       const cfg = house.cameras[activeCam] || house.cameras.hero;
       v.flyTo(cfg.pos, cfg.target, true);
+    }
+  };
+
+  const handleJumpTo360Spot = (spot) => {
+    const v = viewerRef.current;
+    if (!v) return;
+    setAerialMode(true);
+    setAerialViewStyle("globe");
+    setWalkMode(false);
+    setTourStep(null);
+    setMeasureMode(false);
+    v.setMeasureMode(false);
+    v.setAerialMode(true);
+    setSelectedAerialSpot(spot);
+    v.lookAtAerialHotspot(spot.azimuthDeg, spot.pitchDeg);
+    document.getElementById("viewer3d")?.scrollIntoView({ behavior: "smooth" });
+  };
+
+  const handleAerialCategorySelect = (catId) => {
+    setAerialCat(catId);
+    aerialCatRef.current = catId;
+    const list =
+      catId === "semua"
+        ? AERIAL_360_DATA.hotspots
+        : AERIAL_360_DATA.hotspots.filter((s) => s.cat === catId);
+    if (list.length > 0 && (!selectedAerialSpot || (catId !== "semua" && selectedAerialSpot.cat !== catId))) {
+      const targetSpot = list[0];
+      setSelectedAerialSpot(targetSpot);
+      viewerRef.current?.lookAtAerialHotspot(targetSpot.azimuthDeg, targetSpot.pitchDeg);
     }
   };
 
@@ -713,7 +796,7 @@ function App() {
   };
 
   const buildQuoteText = () => {
-    const unitLabel = selectedType === "typeA" ? "Type A (40' x 70')" : "Type B (54'-58' x 51')";
+    const unitLabel = selectedType === "typeA" ? "Jenis A (40' x 70')" : "Jenis B (54'-58' x 51')";
     const lines = boqSummary.selectedItems.map((it) => `• ${it.label} (${it.qty}): ${formatRM(it.price)}`);
     const lotLine = lotExplicitlyChosen && selectedLot
       ? `Unit Lot Dipilih: ${selectedLot.code} (${selectedLot.pt} • ${selectedLot.lotTag})`
@@ -723,7 +806,7 @@ function App() {
       `Sebut Harga 5D KPH3 — ${unitLabel}`,
       lotLine,
       `Peringkat & Tema: Pakej ${activeSpecTier.label} • ${activeTheme.label}`,
-      lines.length ? lines.join("\n") : "• Unit Standard Pemaju (Tiada pakej ID tambahan)",
+      lines.length ? lines.join("\n") : "• Unit Piawai Pemaju (Tiada pakej dalaman tambahan)",
       `Jumlah Pakej 5D: ${boqSummary.totalFormatted} (Anggaran +${formatRM(boqSummary.monthlyAddOnRM)}/bln)`,
       finLine
     ]
@@ -732,7 +815,7 @@ function App() {
   };
 
   const handleApplyQuoteToForm = () => {
-    const unitLabel = selectedType === "typeA" ? "Type A (40' x 70')" : "Type B (54'-58' x 51')";
+    const unitLabel = selectedType === "typeA" ? "Jenis A (40' x 70')" : "Jenis B (54'-58' x 51')";
     setFormState((prev) => ({
       ...prev,
       unitType: unitLabel,
@@ -819,7 +902,7 @@ function App() {
                   ${FEATURE_FLAGS.enableMasterplan
                     ? html`<a className="nav-link" href="#masterplan">${MASTERPLAN_LOTS.length} Unit & Pinjaman</a>`
                     : null}
-                  <a className="nav-link" href="#gallery3d">Galeri Render</a>
+                  <a className="nav-link" href="#gallery3d">Galeri 3D</a>
                   <a className="nav-link" href="#floorplans">Pelan & Brosur</a>
                   <a className="nav-link" href="#specs">Spesifikasi</a>
                   <a className="cta-btn" href="#contact">Hubungi Kami</a>
@@ -839,7 +922,7 @@ function App() {
                     className=${`nav-kiosk-btn ${kioskMode ? "active" : ""}`}
                     onClick=${() => setKioskMode((k) => !k)}
                   >
-                    ${kioskMode ? "Tutup Mod Kiosk" : "Mod Kiosk"}
+                    ${kioskMode ? "Tutup Mod Galeri" : "Mod Galeri"}
                   </button>
                 <//>`
               : null}
@@ -850,7 +933,7 @@ function App() {
       <!-- Main Interactive 3D Viewer Stage -->
       <section id="viewer3d" className="viewer-section">
         <div className="viewer-shell">
-          <div className="viewport-container">
+          <div className=${`viewport-container ${aerialMode && aerialViewStyle !== "globe" ? "stage-alt-open" : ""}`}>
             <div ref=${viewportRef} className="viewport-canvas-wrap"></div>
 
             <!-- Projected 3D Room Pins -->
@@ -873,7 +956,7 @@ function App() {
               : null}
 
             <!-- Aerial 360° Projected Hotspots -->
-            ${aerialMode
+            ${aerialMode && aerialViewStyle === "globe"
               ? html`<div className="room-pins-layer">
                   ${AERIAL_360_DATA.hotspots.map(
                     (spot) => html`
@@ -881,12 +964,15 @@ function App() {
                         key=${spot.id}
                         ref=${(el) => (aerialPinElsRef.current[spot.id] = el)}
                         className=${`aerial-pin ${selectedAerialSpot?.id === spot.id ? "active" : ""}`}
+                        style=${{ "--pin-accent": AERIAL_CAT_META[spot.cat]?.color || "#dec078" }}
+                        title=${`${spot.title} • ${spot.dist}${spot.bearingLabel ? ` (${spot.bearingLabel})` : ""}`}
                         onClick=${() => {
                           setSelectedAerialSpot(spot);
                           viewerRef.current?.lookAtAerialHotspot(spot.azimuthDeg, spot.pitchDeg);
                         }}
                       >
-                        <span>${spot.title}</span>
+                        <span className="aerial-pin-dot"></span>
+                        <span className="aerial-pin-label">${spot.shortTitle || spot.title}</span>
                         <small>${spot.dist}</small>
                       </button>
                     `
@@ -894,7 +980,8 @@ function App() {
                 </div>`
               : null}
 
-            <!-- Top Floating HUD Controls -->
+            <!-- Top-to-Bottom Adaptive HUD Overlay Shell -->
+            <div className=${`viewport-hud-shell ${aerialMode && aerialViewStyle !== "globe" ? "alt-mode" : ""}`}>
             <div className="hud-top-bar">
               <div className="hud-cluster">
                 <div className="type-switcher">
@@ -906,8 +993,8 @@ function App() {
                       setSelectedType("typeA");
                     }}
                   >
-                    <span>TYPE A • 40' × 70'</span>
-                    <small>22 Unit Semi-D</small>
+                    <span>JENIS A • 40' × 70'</span>
+                    <small>22 Unit Berkembar</small>
                   </button>
                   <button
                     className=${`type-pill ${selectedType === "typeB" && !aerialMode ? "active" : ""}`}
@@ -917,7 +1004,7 @@ function App() {
                       setSelectedType("typeB");
                     }}
                   >
-                    <span>TYPE B • 54'–58' × 51'</span>
+                    <span>JENIS B • 54'–58' × 51'</span>
                     <small>6 Unit Ekstra Lebar</small>
                   </button>
                 </div>
@@ -929,9 +1016,9 @@ function App() {
                       handleAerialToggle(false);
                       handleBuyerMode("inspirasi");
                     }}
-                    title="Show-Unit lengkap perabot, langsir, TV, lampu & manusia"
+                    title="Unit contoh lengkap perabot, langsir, TV, lampu & penghuni"
                   >
-                    Inspirasi ID
+                    Unit Contoh
                   </button>
                   <button
                     className=${`hud-btn ${!aerialMode && buyerMode === "asal" ? "active" : ""}`}
@@ -947,9 +1034,9 @@ function App() {
                     ? html`<button
                         className=${`hud-btn ${walkMode ? "active" : ""}`}
                         onClick=${() => handleWalkToggle()}
-                        title="Masuk mod berjalan aras mata manusia (WASD / Anak Panah / Joystick Mobile)"
+                        title="Masuk mod berjalan aras mata manusia (WASD / Anak Panah / Kawalan Skrin)"
                       >
-                        ${walkMode ? "Keluar Walk" : "Jalan Kaki (FPS)"}
+                        ${walkMode ? "Tamat Jalan Kaki" : "Jalan Kaki"}
                       </button>`
                     : null}
                   ${FEATURE_FLAGS.enableAerial360
@@ -1030,7 +1117,7 @@ function App() {
                     ? html`<button
                         className=${`hud-btn ${sidebarTab === "config5d" ? "active" : ""}`}
                         onClick=${() => setSidebarTab("config5d")}
-                        title="Tukar tema Moden Tropika / Japandi / Gaming & kira harga 5D"
+                        title="Tukar tema rekaan dalaman & kira anggaran harga 5D"
                       >
                         Tema: ${activeTheme.label} (${boqSummary.totalFormatted})
                       </button>`
@@ -1046,13 +1133,193 @@ function App() {
                   </button>
                 </div>
               </div>
+
+              ${aerialMode
+                ? html`<div className="aerial-hud-top">
+                    <div className="tour-banner aerial-banner">
+                      <span>🛸 <strong>${AERIAL_360_DATA.altitudeLabel}</strong></span>
+                      <div className="aerial-style-switch" role="group" aria-label="Pilih gaya paparan kejiranan">
+                        <button
+                          type="button"
+                          className=${`walk-wp-btn ${aerialViewStyle === "globe" ? "active" : ""}`}
+                          onClick=${() => setAerialViewStyle("globe")}
+                        >
+                          🌐 Panorama 360°
+                        </button>
+                        <button
+                          type="button"
+                          className=${`walk-wp-btn ${aerialViewStyle === "radar" ? "active" : ""}`}
+                          onClick=${() => setAerialViewStyle("radar")}
+                        >
+                          📡 Peta Radar 2D
+                        </button>
+                        <button
+                          type="button"
+                          className=${`walk-wp-btn ${aerialViewStyle === "cards" ? "active" : ""}`}
+                          onClick=${() => setAerialViewStyle("cards")}
+                        >
+                          🗂️ Senarai Kad
+                        </button>
+                      </div>
+                      ${aerialViewStyle === "globe"
+                        ? html`<${React.Fragment}>
+                            <span className="aerial-compass-pill" title="Arah pandangan kompas semasa">
+                              🧭 <strong ref=${aerialCompassRef}>045° TL</strong>
+                            </span>
+                            <input
+                              ref=${aerialInputRef}
+                              type="file"
+                              accept="image/*"
+                              style=${{ display: "none" }}
+                              onChange=${handleAerialFileUpload}
+                            />
+                            <button
+                              className="walk-wp-btn"
+                              onClick=${() => {
+                                viewerRef.current?.resetAerialView();
+                                setSelectedAerialSpot(AERIAL_360_DATA.hotspots[0]);
+                              }}
+                            >
+                              Pandangan Asal
+                            </button>
+                            <button className="walk-wp-btn" onClick=${() => aerialInputRef.current?.click()}>
+                              Muat Naik Foto Dron 360°
+                            </button>
+                            ${aerialCustomLoaded
+                              ? html`<button
+                                  className="walk-wp-btn"
+                                  onClick=${() => {
+                                    viewerRef.current?.resetAerialPhoto();
+                                    setAerialCustomLoaded(false);
+                                  }}
+                                >
+                                  Guna CGI Asal
+                                </button>`
+                              : null}
+                          <//>`
+                        : null}
+                      <button className="hud-btn" onClick=${() => handleAerialToggle(false)}>Model Rumah 3D</button>
+                    </div>
+
+                    <${CategoryFilterBar}
+                      categories=${AERIAL_360_CATEGORIES}
+                      allHotspots=${AERIAL_360_DATA.hotspots}
+                      activeCat=${aerialCat}
+                      onSelect=${handleAerialCategorySelect}
+                    />
+                  </div>`
+                : null}
             </div>
+
+            ${aerialMode && aerialViewStyle !== "globe"
+              ? html`<div className="aerial-stage-alt">
+                  ${aerialViewStyle === "radar"
+                    ? html`<div className="stage-radar-grid">
+                        <${RadarMap10Km}
+                          compact=${true}
+                          spots=${filteredAerialSpots}
+                          catMeta=${AERIAL_CAT_META}
+                          selectedSpot=${selectedAerialSpot}
+                          onSelectSpot=${(spot) => setSelectedAerialSpot(spot)}
+                        />
+                        <div className="stage-radar-detail">
+                          ${selectedAerialSpot
+                            ? html`<div className="aerial-info-card in-panel">
+                                <div className="aerial-card-meta">
+                                  <span
+                                    className="aerial-card-cat"
+                                    style=${{
+                                      borderColor: AERIAL_CAT_META[selectedAerialSpot.cat]?.color || "#dec078",
+                                      color: AERIAL_CAT_META[selectedAerialSpot.cat]?.color || "#dec078"
+                                    }}
+                                  >
+                                    ${AERIAL_CAT_META[selectedAerialSpot.cat]?.label || "Lokasi Sekitar"}
+                                  </span>
+                                  <span className="aerial-card-dist">
+                                    ${selectedAerialSpot.bearingLabel ? `${selectedAerialSpot.bearingLabel} · ` : ""}${selectedAerialSpot.dist}${selectedAerialSpot.driveTime ? ` (${selectedAerialSpot.driveTime})` : ""}
+                                  </span>
+                                </div>
+                                <h4>${selectedAerialSpot.title}</h4>
+                                <p>${selectedAerialSpot.desc}</p>
+                                <div className="aerial-card-actions">
+                                  <button
+                                    type="button"
+                                    className="boq-action-btn primary"
+                                    style=${{ flex: "1 1 100%" }}
+                                    onClick=${() => handleJumpTo360Spot(selectedAerialSpot)}
+                                  >
+                                    Lihat Arah dalam Panorama 360° →
+                                  </button>
+                                  ${selectedAerialSpot.actionType
+                                    ? html`<button
+                                        type="button"
+                                        className="walk-wp-btn"
+                                        onClick=${() => {
+                                          setAerialMode(false);
+                                          viewerRef.current?.setAerialMode(false);
+                                          setSelectedType(selectedAerialSpot.actionType);
+                                        }}
+                                      >
+                                        Model 3D ${selectedAerialSpot.actionType === "typeA" ? "Jenis A" : "Jenis B"}
+                                      </button>`
+                                    : null}
+                                  ${selectedAerialSpot.coords
+                                    ? html`<a
+                                        className="walk-wp-btn aerial-map-link"
+                                        target="_blank"
+                                        rel="noreferrer"
+                                        href=${`https://www.google.com/maps/dir/?api=1&origin=${PROJECT_INFO.gpsCoords.lat},${PROJECT_INFO.gpsCoords.lng}&destination=${selectedAerialSpot.coords.lat},${selectedAerialSpot.coords.lng}`}
+                                      >
+                                        Arah Google Maps 🧭
+                                      </a>`
+                                    : null}
+                                </div>
+                              </div>`
+                            : null}
+                          <div className="stage-quick-list">
+                            ${filteredAerialSpots.map(
+                              (spot) => html`
+                                <button
+                                  key=${spot.id}
+                                  type="button"
+                                  className=${`stage-quick-item ${selectedAerialSpot?.id === spot.id ? "active" : ""}`}
+                                  onClick=${() => setSelectedAerialSpot(spot)}
+                                >
+                                  <span
+                                    className="aerial-pin-dot"
+                                    style=${{ "--pin-accent": AERIAL_CAT_META[spot.cat]?.color || "#dec078" }}
+                                  ></span>
+                                  <span className="sq-title">${spot.shortTitle || spot.title}</span>
+                                  <small className="mono">${spot.dist}</small>
+                                </button>
+                              `
+                            )}
+                          </div>
+                        </div>
+                      </div>`
+                    : html`<${LandmarkCardsGrid}
+                        spots=${filteredAerialSpots}
+                        catMeta=${AERIAL_CAT_META}
+                        selectedSpot=${selectedAerialSpot}
+                        onSelectSpot=${(spot) => setSelectedAerialSpot(spot)}
+                        onJump360=${handleJumpTo360Spot}
+                        onOpenUnitModel=${(t) => {
+                          setAerialMode(false);
+                          viewerRef.current?.setAerialMode(false);
+                          setSelectedType(t);
+                        }}
+                        projectGps=${PROJECT_INFO.gpsCoords}
+                        groupByProximity=${true}
+                        darkTheme=${true}
+                      />`}
+                </div>`
+              : null}
 
             <!-- Walk Mode Banner + Room Teleports + Mobile Joystick -->
             ${walkMode && !aerialMode
               ? html`<${React.Fragment}>
                   <div className="walk-hud-banner">
-                    <span>🚶 <strong>Mod Jalan Kaki (Aras Mata 1.62m)</strong> • WASD / Seret Pandang:</span>
+                    <span>🚶 <strong>Mod Jalan Kaki (Aras Mata 1.62m)</strong> • WASD / Anak Panah / Seret Skrin:</span>
                     ${(WALK_WAYPOINTS[house.id] || []).map(
                       (wp) => html`
                         <button
@@ -1072,59 +1339,6 @@ function App() {
                 <//>`
               : null}
 
-            <!-- Aerial 360° Info Card + Custom Drone Panorama Upload -->
-            ${aerialMode
-              ? html`<${React.Fragment}>
-                  <div className="tour-banner">
-                    <span>🛸 <strong>${AERIAL_360_DATA.altitudeLabel}</strong></span>
-                    <input
-                      ref=${aerialInputRef}
-                      type="file"
-                      accept="image/*"
-                      style=${{ display: "none" }}
-                      onChange=${handleAerialFileUpload}
-                    />
-                    <button className="walk-wp-btn" onClick=${() => aerialInputRef.current?.click()}>
-                      Muat Naik Foto Dron 360°
-                    </button>
-                    ${aerialCustomLoaded
-                      ? html`<button
-                          className="walk-wp-btn"
-                          onClick=${() => {
-                            viewerRef.current?.resetAerialPhoto();
-                            setAerialCustomLoaded(false);
-                          }}
-                        >
-                          Guna CGI Asal
-                        </button>`
-                      : null}
-                    <button className="hud-btn" onClick=${() => handleAerialToggle(false)}>Model Rumah 3D</button>
-                  </div>
-
-                  ${selectedAerialSpot
-                    ? html`
-                        <div className="aerial-info-card">
-                          <h4>${selectedAerialSpot.title} • ${selectedAerialSpot.dist}</h4>
-                          <p>${selectedAerialSpot.desc}</p>
-                          ${selectedAerialSpot.actionType
-                            ? html`<button
-                                className="boq-action-btn primary"
-                                style=${{ width: "100%" }}
-                                onClick=${() => {
-                                  setAerialMode(false);
-                                  viewerRef.current?.setAerialMode(false);
-                                  setSelectedType(selectedAerialSpot.actionType);
-                                }}
-                              >
-                                Buka Model 3D ${selectedAerialSpot.actionType === "typeA" ? "Type A" : "Type B"} →
-                              </button>`
-                            : null}
-                        </div>
-                      `
-                    : null}
-                <//>`
-              : null}
-
             ${tourStep && !walkMode && !aerialMode
               ? html`
                   <div className="tour-banner">
@@ -1141,11 +1355,11 @@ function App() {
                       ? html`<span>Klik ${!measureResult ? "titik pertama" : "titik kedua"} pada model 3D…</span>`
                       : html`
                           <span>
-                            Jarak: <strong>${measureResult.meters} m</strong> (${measureResult.feet} ft)
+                            Jarak: <strong>${measureResult.meters} m</strong> (${measureResult.feet} kaki)
                             • ΔX ${measureResult.dx}m • ΔZ ${measureResult.dy}m
                           </span>
                         `}
-                    <button className="hud-btn" onClick=${() => viewerRef.current?.clearMeasurements()}>Reset</button>
+                    <button className="hud-btn" onClick=${() => viewerRef.current?.clearMeasurements()}>Set Semula</button>
                   </div>
                 `
               : null}
@@ -1156,20 +1370,87 @@ function App() {
                 </div>`
               : null}
 
-            ${kioskMode && !walkMode && !aerialMode
-              ? html`<div className="kiosk-banner-pill">
-                  <span>🖥️ Galeri Jualan Interaktif • Sentuh untuk putar / zum</span>
-                  <button type="button" className="walk-wp-btn" onClick=${() => setShowQrModal(true)}>
-                    Bawa Pulang di Telefon (QR) →
-                  </button>
-                </div>`
-              : null}
+            <div className="hud-bottom-stack">
+              ${aerialMode && aerialViewStyle === "globe" && selectedAerialSpot
+                ? html`
+                    <div className="aerial-info-card">
+                      <div className="aerial-card-meta">
+                        <span
+                          className="aerial-card-cat"
+                          style=${{
+                            borderColor: AERIAL_CAT_META[selectedAerialSpot.cat]?.color || "#dec078",
+                            color: AERIAL_CAT_META[selectedAerialSpot.cat]?.color || "#dec078"
+                          }}
+                        >
+                          ${AERIAL_CAT_META[selectedAerialSpot.cat]?.label || "Lokasi Sekitar"}
+                        </span>
+                        <span className="aerial-card-dist">
+                          ${selectedAerialSpot.bearingLabel ? `${selectedAerialSpot.bearingLabel} · ` : ""}${selectedAerialSpot.dist}
+                        </span>
+                        <button
+                          type="button"
+                          className="aerial-card-close"
+                          aria-label="Tutup kad info lokasi"
+                          onClick=${() => setSelectedAerialSpot(null)}
+                        >
+                          ✕
+                        </button>
+                      </div>
+                      <h4>${selectedAerialSpot.title}</h4>
+                      <p>${selectedAerialSpot.desc}</p>
+                      <div className="aerial-card-actions">
+                        ${selectedAerialSpot.actionType
+                          ? html`<button
+                              className="boq-action-btn primary"
+                              style=${{ width: "100%" }}
+                              onClick=${() => {
+                                setAerialMode(false);
+                                viewerRef.current?.setAerialMode(false);
+                                setSelectedType(selectedAerialSpot.actionType);
+                              }}
+                            >
+                              Buka Model 3D ${selectedAerialSpot.actionType === "typeA" ? "Jenis A" : "Jenis B"} →
+                            </button>`
+                          : null}
+                        ${selectedAerialSpot.coords
+                          ? html`<${React.Fragment}>
+                              <a
+                                className="walk-wp-btn aerial-map-link"
+                                target="_blank"
+                                rel="noreferrer"
+                                href=${`https://www.google.com/maps?q=${selectedAerialSpot.coords.lat},${selectedAerialSpot.coords.lng}`}
+                              >
+                                Lihat di Peta ↗
+                              </a>
+                              <a
+                                className="walk-wp-btn aerial-map-link"
+                                target="_blank"
+                                rel="noreferrer"
+                                href=${`https://www.google.com/maps/dir/?api=1&origin=${PROJECT_INFO.gpsCoords.lat},${PROJECT_INFO.gpsCoords.lng}&destination=${selectedAerialSpot.coords.lat},${selectedAerialSpot.coords.lng}`}
+                              >
+                                Arah dari Tapak 🧭
+                              </a>
+                            <//>`
+                          : null}
+                      </div>
+                    </div>
+                  `
+                : null}
 
-            <!-- Bottom Camera Dock -->
-            <div className="hud-bottom-bar">
-              <div className="camera-dock">
+              ${kioskMode && !walkMode && !aerialMode
+                ? html`<div className="kiosk-banner-pill">
+                    <span>🖥️ Galeri Jualan Interaktif • Sentuh untuk putar / zum</span>
+                    <button type="button" className="walk-wp-btn" onClick=${() => setShowQrModal(true)}>
+                      Bawa Pulang di Telefon (QR) →
+                    </button>
+                  </div>`
+                : null}
+
+              <!-- Bottom Camera Dock -->
+              <div className="hud-bottom-bar">
+              <div className=${`camera-dock ${aerialMode ? "aerial-dock" : ""}`}>
                 ${aerialMode
-                  ? AERIAL_360_DATA.hotspots.map(
+                  ? filteredAerialSpots.map(
                       (spot) => html`
                         <button
                           key=${spot.id}
@@ -1179,7 +1460,12 @@ function App() {
                             viewerRef.current?.lookAtAerialHotspot(spot.azimuthDeg, spot.pitchDeg);
                           }}
                         >
-                          ${spot.dist}
+                          <span
+                            className="aerial-pin-dot"
+                            style=${{ "--pin-accent": AERIAL_CAT_META[spot.cat]?.color || "#dec078" }}
+                          ></span>
+                          <span>${spot.shortTitle || spot.title}</span>
+                          <small className="aerial-dock-dist">${spot.dist}</small>
                         </button>
                       `
                     )
@@ -1199,9 +1485,11 @@ function App() {
                 ${aerialMode
                   ? "Seret untuk pandang 360° • Tatal untuk zum"
                   : walkMode
-                    ? "WASD / Joystick untuk jalan • Seret skrin untuk toleh"
+                    ? "WASD / Tuas Skrin untuk jalan • Seret skrin untuk toleh"
                     : "Seret untuk putar • Tatal untuk zum • Klik kanan untuk geser"}
               </div>
+            </div>
+            </div>
             </div>
 
             ${loading || loadError
@@ -1245,7 +1533,7 @@ function App() {
                 className=${`inspector-tab ${sidebarTab === "poster" ? "active" : ""}`}
                 onClick=${() => setSidebarTab("poster")}
               >
-                Render
+                Ilustrasi
               </button>
             </div>
 
@@ -1283,7 +1571,7 @@ function App() {
                             >
                               <div className="room-item-top">
                                 <span>${rm.name}</span>
-                                <span style=${{ fontSize: "0.7rem", opacity: 0.72 }}>${rm.en}</span>
+                                <span style=${{ fontSize: "0.7rem", opacity: 0.78 }}>${(rm.size || "").split(" (")[0]}</span>
                               </div>
                               <small className="mono">${rm.size}</small>
                             </button>
@@ -1293,7 +1581,7 @@ function App() {
 
                       <div className="fitout-5d-card" style=${{ cursor: "pointer" }} onClick=${() => setSidebarTab("config5d")}>
                         <div className="fitout-5d-head">
-                          <span>Anggaran ID 5D (${activeTheme.label})</span>
+                          <span>Anggaran Dalaman 5D (${activeTheme.label})</span>
                           <strong className="mono">${boqSummary.totalFormatted}</strong>
                         </div>
                         <div style=${{ fontSize: "0.71rem", color: "rgba(255,255,255,0.78)", display: "flex", justifyContent: "space-between" }}>
@@ -1341,7 +1629,7 @@ function App() {
                       </div>
 
                       <div style=${{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "6px" }}>
-                        <h3 className="panel-heading" style=${{ margin: 0 }}>2. Pakej Silver / Gold & 5D (${house.label})</h3>
+                        <h3 className="panel-heading" style=${{ margin: 0 }}>2. Pakej Perak / Emas & Kos 5D (${house.label})</h3>
                         <button
                           type="button"
                           className="walk-wp-btn"
@@ -1389,7 +1677,7 @@ function App() {
                                   <span className="boq-price mono">${formatRM(price)}</span>
                                 </div>
                                 <div className="boq-spec">${pkg.spec}</div>
-                                <span className="boq-qty mono">BoQ: ${pkg.qtyByType[selectedType]}</span>
+                                <span className="boq-qty mono">Kuantiti: ${pkg.qtyByType[selectedType]}</span>
                               </div>
                             </label>
                           `;
@@ -1410,8 +1698,11 @@ function App() {
                             Hantar Sebut Harga
                           </button>
                           <a className="boq-action-btn wa" href=${whatsappQuoteHref} target="_blank" rel="noreferrer">
-                            WhatsApp Quote →
+                            Sebut Harga WhatsApp →
                           </a>
+                        </div>
+                        <div style=${{ fontSize: "0.7rem", color: "rgba(255,255,255,0.7)", lineHeight: 1.4, marginTop: "6px" }}>
+                          ${legalCopy.impressionCompact}
                         </div>
                       </div>
                     </div>
@@ -1423,7 +1714,7 @@ function App() {
                     <div>
                       <div className="slider-box">
                         <label>
-                          <span>Angkat Bumbung (Exploded Lift)</span>
+                          <span>Angkat Bumbung (Paparan Terbuka)</span>
                           <span className="mono">+${roofLiftMeters.toFixed(1)} m</span>
                         </label>
                         <input
@@ -1457,9 +1748,9 @@ function App() {
               ${sidebarTab === "poster"
                 ? html`
                     <div>
-                      <h3 className="panel-heading">Padanan Render 3D (${house.label})</h3>
+                      <h3 className="panel-heading">Padanan Ilustrasi 3D (${house.label})</h3>
                       <p style=${{ fontSize: "0.76rem", color: "rgba(255,255,255,0.78)", marginTop: 0, lineHeight: 1.45 }}>
-                        Klik mana-mana render seni bina di bawah untuk melaraskan kamera 3D interaktif ke sudut yang sepadan:
+                        Klik mana-mana ilustrasi seni bina di bawah untuk melaraskan kamera 3D interaktif ke sudut yang sepadan:
                       </p>
                       <div className="sidebar-render-list">
                         ${house.renders.map(
@@ -1483,9 +1774,9 @@ function App() {
                       ${FEATURE_FLAGS.enableReelRecorder
                         ? html`
                             <div className="reel-rec-card">
-                              <h4>Perekod Video &amp; Reel Sosmed (${house.label})</h4>
+                              <h4>Perekod Video & Klip Media Sosial (${house.label})</h4>
                               <p style=${{ fontSize: "0.71rem", color: "rgba(255,255,255,0.78)", margin: 0, lineHeight: 1.4 }}>
-                                Rakam klip lawatan automatik siap tajuk projek &amp; pencahayaan siang-malam untuk WhatsApp, TikTok &amp; Reels.
+                                Rakam klip lawatan automatik siap tajuk projek & pencahayaan siang-malam untuk WhatsApp, TikTok & Media Sosial.
                               </p>
                               <div className="reel-rec-btns">
                                 <button
@@ -1494,7 +1785,7 @@ function App() {
                                   disabled=${!!reelRecording}
                                   onClick=${() => handleRecordReel("16:9")}
                                 >
-                                  ${reelRecording?.aspect === "16:9" ? `Merakam ${reelRecording.progress}%` : "🎬 Walkthrough 16:9"}
+                                  ${reelRecording?.aspect === "16:9" ? `Merakam ${reelRecording.progress}%` : "🎬 Lawatan Video 16:9"}
                                 </button>
                                 <button
                                   type="button"
@@ -1502,7 +1793,7 @@ function App() {
                                   disabled=${!!reelRecording}
                                   onClick=${() => handleRecordReel("9:16")}
                                 >
-                                  ${reelRecording?.aspect === "9:16" ? `Merakam ${reelRecording.progress}%` : "📱 Social Reel 9:16"}
+                                  ${reelRecording?.aspect === "9:16" ? `Merakam ${reelRecording.progress}%` : "📱 Video Tegak 9:16"}
                                 </button>
                               </div>
                             </div>
@@ -1521,7 +1812,7 @@ function App() {
         <div className="emerald-hero-banner">
           <div>
             <div style=${{ fontSize: "0.75rem", letterSpacing: "0.14em", textTransform: "uppercase", color: "#f3e4bc", marginBottom: "6px", fontWeight: 700 }}>
-              Freehold • Bebas Tangga (Step-Free) • Berpagar &amp; Kalis Api BOMBA • 5 Min ke Hospital
+              Hakmilik Kekal • Setingkat Bebas Tangga • Berpagar & Kalis Api BOMBA • 5 Minit ke Hospital
             </div>
             <h2 className="serif"><em>${PROJECT_INFO.tagline}</em></h2>
             <p>${PROJECT_INFO.description}</p>
@@ -1537,12 +1828,12 @@ function App() {
           </div>
           <div className="lot-stat-box">
             <div className="lot-stat-row">
-              <span>Type A (22 Unit) • Lulus MBK ${HOUSE_TYPES.typeA.builtUpM2}</span>
+              <span>Jenis A (22 Unit) • Lulus MBK ${HOUSE_TYPES.typeA.builtUpM2}</span>
               <strong className="mono">40' × 70'</strong>
             </div>
             <div style=${{ height: "1px", background: "rgba(222,192,120,0.28)" }}></div>
             <div className="lot-stat-row">
-              <span>Type B (6 Unit) • Lulus MBK ${HOUSE_TYPES.typeB.builtUpM2}</span>
+              <span>Jenis B (6 Unit) • Lulus MBK ${HOUSE_TYPES.typeB.builtUpM2}</span>
               <strong className="mono">54'–58' × 51'</strong>
             </div>
             <div style=${{ height: "1px", background: "rgba(222,192,120,0.28)" }}></div>
@@ -1557,18 +1848,18 @@ function App() {
         <div id="gallery3d" style=${{ marginBottom: "42px" }}>
           <div className="section-header">
             <div>
-              <div className="eyebrow">Galeri Render Arkitektur (6 Sudut Rasmi)</div>
-              <h2 className="section-title">Visual Perspektif Type A & Type B</h2>
+              <div className="eyebrow">Galeri Ilustrasi Seni Bina (6 Sudut Rasmi)</div>
+              <h2 className="section-title">Visual Perspektif Jenis A & Jenis B</h2>
             </div>
             <div style=${{ fontSize: "0.84rem", color: "#66736c" }}>
-              Pilih mana-mana sudut render untuk membuka model 3D pada perspektif tersebut
+              Pilih mana-mana sudut ilustrasi untuk membuka model 3D pada perspektif tersebut
             </div>
           </div>
 
           <div className="renders-gallery-grid">
             ${[
-              ...HOUSE_TYPES.typeA.renders.map((r) => ({ ...r, typeKey: "typeA", typeTitle: "TYPE A • 40' × 70'" })),
-              ...HOUSE_TYPES.typeB.renders.map((r) => ({ ...r, typeKey: "typeB", typeTitle: "TYPE B • 54'–58' × 51'" }))
+              ...HOUSE_TYPES.typeA.renders.map((r) => ({ ...r, typeKey: "typeA", typeTitle: "JENIS A • 40' × 70'" })),
+              ...HOUSE_TYPES.typeB.renders.map((r) => ({ ...r, typeKey: "typeB", typeTitle: "JENIS B • 54'–58' × 51'" }))
             ].map(
               (item) => html`
                 <div key=${item.id} className="render-showcase-card">
@@ -1579,7 +1870,7 @@ function App() {
                   <div className="render-showcase-footer">
                     <div>
                       <strong>${item.label}</strong>
-                      <small>${item.typeKey === "typeA" ? "Anjung Flat Moden • Lulus 128.0 m²" : "Sayap Bertingkat • Lulus 113.7 m²"}</small>
+                      <small>${item.typeKey === "typeA" ? "Anjung Rata Moden • Lulus 128.0 m²" : "Sayap Bumbung Tinggi • Lulus 113.7 m²"}</small>
                     </div>
                     <button
                       type="button"
@@ -1593,13 +1884,16 @@ function App() {
               `
             )}
           </div>
+          <div className="disclaimer-inline-bar">
+            <strong>${legalCopy.impressionBadge}:</strong> ${legalCopy.impressionShort}
+          </div>
         </div>
 
         <!-- Section 2: Interactive Floor Plans & CAD Elevations -->
         <div id="floorplans">
           <div className="section-header">
             <div>
-              <div className="eyebrow">Pelan Lantai, Brosur ID & Lukisan Teknikal</div>
+              <div className="eyebrow">Pelan Lantai, Brosur & Lukisan Teknikal</div>
               <h2 className="section-title">${house.title}</h2>
             </div>
             <div className="tab-pills">
@@ -1607,13 +1901,13 @@ function App() {
                 className=${`tab-pill ${selectedType === "typeA" ? "active" : ""}`}
                 onClick=${() => setSelectedType("typeA")}
               >
-                Type A (40' × 70')
+                Jenis A (40' × 70')
               </button>
               <button
                 className=${`tab-pill ${selectedType === "typeB" ? "active" : ""}`}
                 onClick=${() => setSelectedType("typeB")}
               >
-                Type B (54'–58' × 51')
+                Jenis B (54'–58' × 51')
               </button>
             </div>
           </div>
@@ -1625,7 +1919,7 @@ function App() {
                   className=${`tab-pill ${planTab === "planColor" ? "active" : ""}`}
                   onClick=${() => setPlanTab("planColor")}
                 >
-                  Pelan Berwarna (Furnished)
+                  Pelan Berwarna (Lengkap Perabot)
                 </button>
                 <button
                   className=${`tab-pill ${planTab === "mbkPlan" ? "active" : ""}`}
@@ -1637,7 +1931,7 @@ function App() {
                   className=${`tab-pill ${planTab === "mbkElev" ? "active" : ""}`}
                   onClick=${() => setPlanTab("mbkElev")}
                 >
-                  Elevasi & Keratan MBK
+                  Tampak & Keratan MBK
                 </button>
                 <button
                   className=${`tab-pill ${planTab === "mbkGate" ? "active" : ""}`}
@@ -1661,7 +1955,7 @@ function App() {
                   className=${`tab-pill ${planTab === "cadElev" ? "active" : ""}`}
                   onClick=${() => setPlanTab("cadElev")}
                 >
-                  Elevasi CAD 4 Sisi
+                  Tampak CAD 4 Sisi
                 </button>
               </div>
 
@@ -1673,7 +1967,7 @@ function App() {
                   ? html`<img src=${house.approvedPlanImg} alt=${`Pelan Lantai Lulus MBK ${house.label}`} />`
                   : null}
                 ${planTab === "mbkElev"
-                  ? html`<img src=${house.approvedElevImg} alt=${`Elevasi & Keratan Lulus MBK ${house.label}`} />`
+                  ? html`<img src=${house.approvedElevImg} alt=${`Tampak & Keratan Lulus MBK ${house.label}`} />`
                   : null}
                 ${planTab === "mbkGate"
                   ? html`<img src=${house.gateDetailImg} alt="Butiran Rasmi Pagar Ayun 4m, Peti Surat & Kebuk Sampah" />`
@@ -1685,13 +1979,13 @@ function App() {
                   ? html`<img src=${house.planMalay} alt=${`Pelan Kaki ${house.label}`} />`
                   : null}
                 ${planTab === "cadElev"
-                  ? html`<img src=${house.cadSvgFront} alt=${`Elevasi CAD ${house.label}`} />`
+                  ? html`<img src=${house.cadSvgFront} alt=${`Tampak CAD ${house.label}`} />`
                   : null}
               </div>
 
               <div className="download-chips">
                 ${FEATURE_FLAGS.enableBrochureDownload
-                  ? html`<a className="dl-chip" href=${ACTIVE_BRAND.brochurePdfUrl || "/assets/KPH3_Interior_ShowUnit_Brochure.pdf"} target="_blank">Brosur Show-Unit ID & 5D (.PDF)</a>`
+                  ? html`<a className="dl-chip" href=${ACTIVE_BRAND.brochurePdfUrl || "/assets/KPH3_Interior_ShowUnit_Brochure.pdf"} target="_blank">Brosur Unit Contoh & Dalaman 5D (.PDF)</a>`
                   : null}
                 ${FEATURE_FLAGS.enableFlyerDownload && ACTIVE_BRAND.flyerPdfUrl
                   ? html`<a className="dl-chip" href=${ACTIVE_BRAND.flyerPdfUrl} target="_blank">Risalah Pelancaran (.PDF)</a>`
@@ -1703,7 +1997,7 @@ function App() {
                   ? html`<${React.Fragment}>
                       <a className="dl-chip" href=${house.glbUrl} download>Model 3D (.GLB)</a>
                       <a className="dl-chip" href=${house.cadDxfPlan} download>Pelan CAD (.DXF)</a>
-                      <a className="dl-chip" href=${house.cadDxfElev} download>Elevasi CAD (.DXF)</a>
+                      <a className="dl-chip" href=${house.cadDxfElev} download>Tampak CAD (.DXF)</a>
                     <//>`
                   : null}
               </div>
@@ -1777,8 +2071,8 @@ function App() {
               ${[
                 { k: "all", label: `Semua (${MASTERPLAN_LOTS.length})` },
                 { k: "available", label: `Tersedia (${MASTERPLAN_LOTS.filter((l) => l.status === "available").length})` },
-                { k: "typeA", label: "Type A (22)" },
-                { k: "typeB", label: "Type B (6)" },
+                { k: "typeA", label: "Jenis A (22)" },
+                { k: "typeB", label: "Jenis B (6)" },
                 { k: "corner", label: "Lot Sudut / Tanah Luas" }
               ].map(
                 (f) => html`
@@ -1803,10 +2097,10 @@ function App() {
 
             <div className="lot-board">
               ${(ACTIVE_BRAND.masterplanZones || [
-                { key: "typeB", title: "Zon Type B" },
+                { key: "typeB", title: "Zon Jenis B" },
                 { key: "road", title: "road" },
-                { key: "typeANW", title: "Zon Type A (Baris 1)" },
-                { key: "typeASE", title: "Zon Type A (Baris 2)" }
+                { key: "typeANW", title: "Zon Jenis A (Baris 1)" },
+                { key: "typeASE", title: "Zon Jenis A (Baris 2)" }
               ]).map((band) => {
                 if (band.key === "road") {
                   return html`
@@ -1841,7 +2135,7 @@ function App() {
                                   title=${`${lot.code} (${lot.pt}) • ${lot.lotTag}`}
                                 >
                                   <strong>${lot.code}</strong>
-                                  <small>${lot.status === "available" ? "Ada" : lot.status === "reserved" ? "Hold" : "Sold"}</small>
+                                  <small>${lot.status === "available" ? "Ada" : lot.status === "reserved" ? "Ditempah" : "Terjual"}</small>
                                 </button>
                               `;
                             })}
@@ -1862,10 +2156,10 @@ function App() {
                         Unit Pilihan: ${selectedLot.code} • <span className="mono">${selectedLot.pt}</span>
                       </div>
                       <strong style=${{ fontSize: "1rem", color: "#0d261b" }}>
-                        ${selectedLot.typeId === "typeA" ? "Semi-D Type A (40' × 70' • 128.0 m²)" : "Semi-D Type B (54'–58' × 51' • 113.7 m²)"}
+                        ${selectedLot.typeId === "typeA" ? "Rumah Berkembar Jenis A (40' × 70' • 128.0 m²)" : "Rumah Berkembar Jenis B (54'–58' × 51' • 113.7 m²)"}
                       </strong>
                       <div style=${{ fontSize: "0.8rem", color: "#4f5c55", marginTop: "2px" }}>
-                        ${selectedLot.lotTag} • Pegangan Kekal (Freehold)
+                        ${selectedLot.lotTag} • Hakmilik Kekal
                       </div>
                     </div>
                     <div style=${{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
@@ -1873,7 +2167,7 @@ function App() {
                         Lihat Unit dalam 3D →
                       </button>
                       <button type="button" className="dl-chip" style=${{ cursor: "pointer" }} onClick=${handleApplyQuoteToForm}>
-                        Kunci Lot &amp; Quote
+                        Kunci Lot & Sebut Harga
                       </button>
                     </div>
                   </div>
@@ -1887,7 +2181,7 @@ function App() {
               <div style=${{ fontSize: "0.72rem", fontWeight: 800, letterSpacing: "0.1em", color: "#dec078", textTransform: "uppercase", marginBottom: "4px" }}>
                 Kalkulator Pembiayaan Malaysia
               </div>
-              <h3 style=${{ margin: "0 0 10px", fontSize: "1.18rem" }}>Semak Ansuran LPPSA, Bank &amp; Skim SJKP</h3>
+              <h3 style=${{ margin: "0 0 10px", fontSize: "1.18rem" }}>Semak Ansuran LPPSA, Bank & Skim SJKP</h3>
 
               <div className="loan-mode-tabs">
                 ${Object.values(LOAN_PRESETS).map(
@@ -1964,7 +2258,7 @@ function App() {
                 </div>
 
                 <div className="loan-field">
-                  <label>Pakej ID 5D (${activeSpecTier.label})</label>
+                  <label>Pakej Dalaman 5D (${activeSpecTier.label})</label>
                   <select
                     value=${activeSpecTier.id}
                     onChange=${(e) => {
@@ -1975,7 +2269,7 @@ function App() {
                     ${FITOUT_SPEC_TIERS.map(
                       (t) => html`<option key=${t.id} value=${t.id}>${t.label} — ${t.badge}</option>`
                     )}
-                    ${activeSpecTier.id === "custom" ? html`<option value="custom">Kustom (${boqSummary.totalFormatted})</option>` : null}
+                    ${activeSpecTier.id === "custom" ? html`<option value="custom">Pilihan Sendiri (${boqSummary.totalFormatted})</option>` : null}
                   </select>
                 </div>
               </div>
@@ -2018,8 +2312,11 @@ function App() {
                 Hantar Kelayakan ke Borang
               </button>
               <a className="boq-action-btn wa" href=${whatsappQuoteHref} target="_blank" rel="noreferrer" style=${{ padding: "9px 12px" }}>
-                WhatsApp Kiraan →
+                Hantar Kiraan WhatsApp →
               </a>
+            </div>
+            <div style=${{ fontSize: "0.72rem", color: "rgba(255,255,255,0.74)", lineHeight: 1.45, marginTop: "8px" }}>
+              Penafian Pemasaran: Status plot lot, harga rujukan & kiraan ansuran LPPSA/Bank adalah simulasi indikatif semata-mata dan tidak membentuk sebarang tawaran kontrak.
             </div>
           </div>` : null}
         </div>
@@ -2029,8 +2326,8 @@ function App() {
       <section id="siteplan" className="content-band" style=${{ paddingTop: "10px" }}>
         <div className="section-header">
           <div>
-            <div className="eyebrow">Akses Mudah &amp; Kemudahan Sekitar • Everything Within 5–8 Minutes</div>
-            <h2 className="section-title">Lokasi Tenang Dengan Akses Pantas Sekolah, Kedai &amp; Hospital</h2>
+            <div className="eyebrow">Akses Mudah & Kemudahan Sekitar • Jarak Pemanduan 1–6 Minit</div>
+            <h2 className="section-title">Lokasi Tenang Dengan Akses Pantas Sekolah, Kedai & Hospital</h2>
           </div>
           <div style=${{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
             <button
@@ -2109,10 +2406,135 @@ function App() {
           </div>
         </div>
 
+        <!-- Penjelajah Kejiranan Mesra Pembeli 10km: Peta Radar 2D + Direktori Kad Kategori -->
+        <div id="kejiranan10km" className="surface-card neighbourhood-hub-card" style=${{ marginBottom: "42px" }}>
+          <div className="nh-hub-header">
+            <div>
+              <div className="eyebrow">Penjelajah Kejiranan Mesra Pembeli • Radius 10 km Sekitar Tapak</div>
+              <h3 style=${{ margin: 0, color: "#163c2b", fontSize: "1.35rem" }}>
+                Hospital, Sekolah, Masjid & Tokong, ECRL KotaSAS, LPT1 & Pasar Raya Sekitar
+              </h3>
+            </div>
+            <div className="tab-pills" style=${{ marginBottom: 0 }}>
+              <button
+                type="button"
+                className=${`tab-pill ${siteExplorerView === "radar" ? "active" : ""}`}
+                onClick=${() => setSiteExplorerView("radar")}
+              >
+                📡 Peta Radar + Kad Lokasi
+              </button>
+              <button
+                type="button"
+                className=${`tab-pill ${siteExplorerView === "proximity" ? "active" : ""}`}
+                onClick=${() => setSiteExplorerView("proximity")}
+              >
+                🧭 Susunan Jarak & Masa Pandu
+              </button>
+              <button
+                type="button"
+                className="tab-pill"
+                onClick=${() => handleJumpTo360Spot(selectedAerialSpot || AERIAL_360_DATA.hotspots[0])}
+              >
+                🛸 Panorama 360° →
+              </button>
+            </div>
+          </div>
+
+          <div className="kejiranan-filter-wrap">
+            <${CategoryFilterBar}
+              categories=${AERIAL_360_CATEGORIES}
+              allHotspots=${AERIAL_360_DATA.hotspots}
+              activeCat=${aerialCat}
+              onSelect=${handleAerialCategorySelect}
+            />
+          </div>
+
+          ${siteExplorerView === "radar"
+            ? html`<div className="nh-radar-split">
+                <div className="nh-radar-col">
+                  <${RadarMap10Km}
+                    spots=${filteredAerialSpots}
+                    catMeta=${AERIAL_CAT_META}
+                    selectedSpot=${selectedAerialSpot}
+                    onSelectSpot=${(spot) => setSelectedAerialSpot(spot)}
+                  />
+                  ${selectedAerialSpot
+                    ? html`<div className="nh-selected-banner">
+                        <div className="nh-sel-top">
+                          <span style=${{ color: AERIAL_CAT_META[selectedAerialSpot.cat]?.color || "#dec078", fontWeight: 800 }}>
+                            ${AERIAL_CAT_META[selectedAerialSpot.cat]?.icon || "📍"} ${AERIAL_CAT_META[selectedAerialSpot.cat]?.label}
+                          </span>
+                          <strong className="mono">${selectedAerialSpot.dist} · ${selectedAerialSpot.driveTime || ""}</strong>
+                        </div>
+                        <h4>${selectedAerialSpot.title}</h4>
+                        <p>${selectedAerialSpot.desc}</p>
+                        <div className="nh-sel-actions">
+                          <button
+                            type="button"
+                            className="lm-btn-360"
+                            onClick=${() => handleJumpTo360Spot(selectedAerialSpot)}
+                          >
+                            Lihat Arah dalam 360° →
+                          </button>
+                          ${selectedAerialSpot.coords
+                            ? html`<a
+                                className="lm-btn-sub"
+                                target="_blank"
+                                rel="noreferrer"
+                                href=${`https://www.google.com/maps/dir/?api=1&origin=${PROJECT_INFO.gpsCoords.lat},${PROJECT_INFO.gpsCoords.lng}&destination=${selectedAerialSpot.coords.lat},${selectedAerialSpot.coords.lng}`}
+                              >
+                                Arah Google Maps 🧭
+                              </a>`
+                            : null}
+                        </div>
+                      </div>`
+                    : null}
+                </div>
+                <div className="nh-cards-scroll">
+                  <${LandmarkCardsGrid}
+                    spots=${filteredAerialSpots}
+                    catMeta=${AERIAL_CAT_META}
+                    selectedSpot=${selectedAerialSpot}
+                    onSelectSpot=${(spot) => setSelectedAerialSpot(spot)}
+                    onJump360=${handleJumpTo360Spot}
+                    onOpenUnitModel=${(t) => {
+                      setAerialMode(false);
+                      viewerRef.current?.setAerialMode(false);
+                      setSelectedType(t);
+                      document.getElementById("viewer3d")?.scrollIntoView({ behavior: "smooth" });
+                    }}
+                    projectGps=${PROJECT_INFO.gpsCoords}
+                    groupByProximity=${false}
+                    darkTheme=${false}
+                  />
+                </div>
+              </div>`
+            : html`<${LandmarkCardsGrid}
+                spots=${filteredAerialSpots}
+                catMeta=${AERIAL_CAT_META}
+                selectedSpot=${selectedAerialSpot}
+                onSelectSpot=${(spot) => setSelectedAerialSpot(spot)}
+                onJump360=${handleJumpTo360Spot}
+                onOpenUnitModel=${(t) => {
+                  setAerialMode(false);
+                  viewerRef.current?.setAerialMode(false);
+                  setSelectedType(t);
+                  document.getElementById("viewer3d")?.scrollIntoView({ behavior: "smooth" });
+                }}
+                projectGps=${PROJECT_INFO.gpsCoords}
+                groupByProximity=${true}
+                darkTheme=${false}
+              />`}
+
+          <div className="disclaimer-inline-bar" style=${{ marginTop: "16px" }}>
+            <strong>Nota Rujukan Lokasi:</strong> Jarak garis lurus kompas dari Tapak Lot 1185 dan anggaran masa pemanduan yang dipaparkan adalah rujukan indikatif untuk kemudahan pembeli semata-mata, tertakluk kepada laluan jalan raya dan keadaan trafik semasa.
+          </div>
+        </div>
+
         <div id="specs" className="surface-card">
           <div className="eyebrow">Spesifikasi Binaan & Kelulusan Rasmi MBK</div>
           <h2 className="section-title" style=${{ marginBottom: "16px" }}>
-            Rumah Berkembar Setingkat Type A & B
+            Rumah Berkembar Setingkat Jenis A & B
           </h2>
           <table className="spec-table">
             <tbody>
@@ -2199,7 +2621,7 @@ function App() {
           <form className="inquiry-form" onSubmit=${handleInquirySubmit}>
             <h3 style=${{ margin: "0 0 4px", color: "#dec078" }}>Tempah Lawatan Tapak / Hantar Sebut Harga 5D</h3>
             <p style=${{ margin: "0 0 6px", fontSize: "0.8rem", color: "rgba(255,255,255,0.75)" }}>
-              Konfigurasi ID anda (${activeTheme.label} • ${boqSummary.totalFormatted}) akan dilampirkan terus bersama pertanyaan ini.
+              Konfigurasi dalaman anda (${activeTheme.label} • ${boqSummary.totalFormatted}) akan dilampirkan terus bersama pertanyaan ini.
             </p>
             <div className="form-row">
               <input
@@ -2221,8 +2643,8 @@ function App() {
               value=${formState.unitType}
               onChange=${(e) => setFormState({ ...formState, unitType: e.target.value })}
             >
-              <option value="Type A (40' x 70')">Rumah Berkembar Type A (40' × 70' — 22 Unit)</option>
-              <option value="Type B (54'-58' x 51')">Rumah Berkembar Type B (54'–58' × 51' — 6 Unit)</option>
+              <option value="Jenis A (40' x 70')">Rumah Berkembar Jenis A (40' × 70' — 22 Unit)</option>
+              <option value="Jenis B (54'-58' x 51')">Rumah Berkembar Jenis B (54'–58' × 51' — 6 Unit)</option>
             </select>
             <textarea
               rows="4"
@@ -2235,13 +2657,25 @@ function App() {
                 ${submitStatus?.busy ? "Menghantar…" : "Hantar Pertanyaan"}
               </button>
               <a className="boq-action-btn wa" href=${whatsappQuoteHref} target="_blank" rel="noreferrer" style=${{ padding: "9px 12px" }}>
-                WhatsApp Quote 5D →
+                Hantar Sebut Harga WhatsApp →
               </a>
             </div>
             ${submitStatus?.message
               ? html`<div style=${{ fontSize: "0.8rem", color: "#a6f0c6", marginTop: "4px" }}>${submitStatus.message}</div>`
               : null}
           </form>
+        </div>
+
+        <div className="legal-footer-wrap">
+          <div className="legal-notice-card">
+            <div className="legal-notice-head">
+              <span className="legal-pill">${legalCopy.impressionBadge}</span>
+              <strong>Penafian Visual & Notis Berkanun Pemaju</strong>
+            </div>
+            <p className="legal-impression-lead">${legalCopy.impressionShort}</p>
+            <p className="legal-statutory-p">${legalCopy.importantNoticeLead}</p>
+            <p className="legal-statutory-p" style=${{ marginBottom: 0 }}>${legalCopy.importantNoticeBody}</p>
+          </div>
         </div>
       </footer>
 

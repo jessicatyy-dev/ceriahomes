@@ -12,7 +12,7 @@ export default {
           location: "Lot PT 156924 – Lot PT 156951 (Lot 1185), Lorong Kg. Padang Permai 24, Mukim Kuala Kuantan, Pahang",
           gps: { lat: 3.855738, lng: 103.250286 },
           totalUnits: 28,
-          tenure: "Hakmilik Kekal (Freehold)",
+          tenure: "Hakmilik Kekal",
           approvals: {
             authority: "Majlis Bandaraya Kuantan (MBK)",
             buildingPlanRef: "Bil (2) dlm MBK/R/B PB/102/2022-D",
@@ -25,7 +25,7 @@ export default {
           types: [
             {
               id: "type-a",
-              label: "Rumah Berkembar Setingkat Type A",
+              label: "Rumah Berkembar Setingkat — Jenis A",
               count: 22,
               lot: "40' x 70'",
               builtUpSqm: 128.0,
@@ -33,7 +33,7 @@ export default {
             },
             {
               id: "type-b",
-              label: "Rumah Berkembar Setingkat Type B",
+              label: "Rumah Berkembar Setingkat — Jenis B",
               count: 6,
               lot: "54'-58' x 51'",
               builtUpSqm: 113.7,
@@ -52,7 +52,7 @@ export default {
           totalUnits: 28,
           ptRange: "PT 156924 – PT 156951",
           summary: { typeA: 22, typeB: 6 },
-          note: "Daftar lot contoh untuk demo interaktif — pengesahan status terkini melalui jualan Ceria Homes Sdn Bhd."
+          note: "Daftar lot contoh untuk paparan interaktif — pengesahan status terkini melalui jualan Ceria Homes Sdn Bhd."
         },
         { headers: { "Cache-Control": "public, max-age=60" } }
       );
@@ -61,7 +61,7 @@ export default {
     if (url.pathname === "/api/inquiry" && request.method === "POST") {
       try {
         const body = await request.json();
-        const unitInterest = body?.unitType || "Type A";
+        const unitInterest = body?.unitType || "Jenis A";
         const selectedLot = body?.selectedLot || null;
         const theme = body?.theme || "tropika";
         const financing = body?.financing || null;
@@ -103,7 +103,7 @@ export default {
             error: err instanceof Error ? err.message : String(err)
           })
         );
-        return Response.json({ ok: false, error: "Invalid JSON payload" }, { status: 400 });
+        return Response.json({ ok: false, error: "Format data JSON tidak sah" }, { status: 400 });
       }
     }
 

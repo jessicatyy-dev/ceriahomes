@@ -129,10 +129,10 @@ export async function recordWalkthroughReel({
   viewer.setAutoRotate(true);
 
   const stops = [
-    { caption: `${house.label} • Step-Free Comfort & Safe 40' Street`, cam: house.cameras.hero, light: "pagi", roof: false, durMs: 2600 },
+    { caption: `${house.label} • Kediaman Setingkat Selesa & Jalan Komuniti 40'`, cam: house.cameras.hero, light: "pagi", roof: false, durMs: 2600 },
     { caption: `Ruang Tamu Hangat & Sejuk Alami • Siling Tinggi 3.0m`, cam: house.cameras.inside || house.cameras.front, light: "senja", roof: false, durMs: 2500 },
-    { caption: `Laman Tepi Luas & 4 Bilik • 5 Min ke Sekolah & Hospital`, cam: house.cameras.dollhouse || house.cameras.top, light: "pagi", roof: true, durMs: 2700 },
-    { caption: `Pulang Ke Cahaya Hangat • Berpagar & Kalis Api BOMBA`, cam: house.cameras.front || house.cameras.hero, light: "malam", roof: false, durMs: 2700 }
+    { caption: `Laman Tepi Luas & 4 Bilik • 5 Minit ke Sekolah & Hospital`, cam: house.cameras.dollhouse || house.cameras.top, light: "pagi", roof: true, durMs: 2700 },
+    { caption: `Pulang Ke Cahaya Hangat • Berpagar Penuh & Kalis Api BOMBA`, cam: house.cameras.front || house.cameras.hero, light: "malam", roof: false, durMs: 2700 }
   ];
   const totalMs = stops.reduce((s, x) => s + x.durMs, 0);
 

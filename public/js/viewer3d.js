@@ -474,6 +474,10 @@ export class HouseViewer3D {
     this.aerialStage.lookAtSpot(azimuthDeg, pitchDeg);
   }
 
+  resetAerialView() {
+    this.aerialStage.resetView();
+  }
+
   async loadAerialPhotoFile(file) {
     return this.aerialStage.loadCustomFile(file);
   }
@@ -778,7 +782,10 @@ export class HouseViewer3D {
     if (!this.callbacks.onAerialHotspotsProject || !this.aerialMode) return;
     const w = this.container.clientWidth;
     const h = this.container.clientHeight;
-    this.callbacks.onAerialHotspotsProject(this.aerialStage.projectHotspots(w, h));
+    this.callbacks.onAerialHotspotsProject(
+      this.aerialStage.projectHotspots(w, h),
+      this.aerialStage.getYawDeg()
+    );
   }
 
   _stepWalk(dt) {
